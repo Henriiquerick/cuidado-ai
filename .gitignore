@@ -1,0 +1,52 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.mobileprovision
+
+# Python and notebooks
+/data-pipeline/data/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node, Expo and build artifacts
+node_modules/
+.expo/
+dist/
+build/
+web-build/
+coverage/
+expo-env.d.ts
+*.tsbuildinfo
+.kotlin/
+.metro-health-check*
+/mobile/ios/
+/mobile/android/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.orig
+
+# Banco de dados
+data-pipeline/local/
+*.duckdb
+*.duckdb.wal

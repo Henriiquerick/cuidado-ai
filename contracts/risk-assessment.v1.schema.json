@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskAssessment v1",
+  "description": "Versioned contextual risk assessment. Scores are indices, not crime probabilities. No score-to-level thresholds are defined here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "cellId", "evaluatedAt", "overall", "categories", "reasons", "dataFreshness"],
+  "properties": {
+    "version": { "const": "1.0" },
+    "cellId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "H3 cell identifier. Resolution is not fixed by this contract."
+    },
+    "evaluatedAt": { "type": "string", "format": "date-time" },
+    "overall": { "$ref": "#/$defs/assessment" },
+    "categories": {
+      "type": "array",
+      "description": "Only supported categories need to be included. Omission does not mean lower risk.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "score", "level", "confidence"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "phone_theft", "theft", "robbery", "physical_violence",
+              "sexual_violence", "gender_based_violence", "lgbtq_phobic_violence",
+              "vehicle_robbery", "vehicle_theft", "motorcycle_robbery",
+              "motorcycle_theft", "vehicle_break_in", "vehicle_window_break",
+              "inside_vehicle_theft"
+            ]
+          },
+          "score": { "$ref": "#/$defs/score" },
+          "level": { "$ref": "#/$defs/level" },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "description": "Stable machine-readable reason codes translated by the mobile app. The code vocabulary will be defined with the engine; never use free-form prose.",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }
+    },
+    "dataFreshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["latestDataAt"],
+      "properties": {
+        "latestDataAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Timestamp of the latest source data represented in this assessment; null when unknown. Distinct from evaluatedAt."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "level": { "type": "string", "enum": ["lower", "attention", "high", "critical"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "level", "confidence"],
+      "properties": {
+        "score": { "$ref": "#/$defs/score" },
+        "level": { "$ref": "#/$defs/level" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    }
+  }
+}
