@@ -10,6 +10,7 @@
 *.mobileprovision
 
 # Python and notebooks
+/data-pipeline/data/
 .venv/
 venv/
 __pycache__/
@@ -44,3 +45,8 @@ Desktop.ini
 *.swo
 *~
 *.orig
+
+# Banco de dados
+data-pipeline/local/
+*.duckdb
+*.duckdb.wal
