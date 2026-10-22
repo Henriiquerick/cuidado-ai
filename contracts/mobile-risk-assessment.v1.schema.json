@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mobile Risk Assessment v1",
+  "description": "Public projection. Relative historical concentration, not victimization probability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "reference",
+    "overall",
+    "theft",
+    "robbery",
+    "disclaimer"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "enum": [
+        "ASSESSMENT_AVAILABLE",
+        "ASSESSMENT_PARTIAL",
+        "CELL_NOT_OBSERVED",
+        "NO_ACTIVE_SNAPSHOT",
+        "INVALID_LOCATION"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "overall": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "theft": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "robbery": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "disclaimer": {
+      "const": "Índices representam concentração histórica relativa. Não representam probabilidade de crime ou chance de vitimização."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ASSESSMENT_AVAILABLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            }
+          },
+          "overall": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          },
+          "theft": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          },
+          "robbery": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ASSESSMENT_PARTIAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            }
+          },
+          "overall": {
+            "type": "object"
+          },
+          "theft": {
+            "type": "object"
+          },
+          "robbery": {
+            "type": "object"
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "overall": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "theft": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "robbery": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "CELL_NOT_OBSERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              }
+            }
+          },
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NO_ACTIVE_SNAPSHOT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          },
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "INVALID_LOCATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "start": {
+                "type": "null"
+              },
+              "end": {
+                "type": "null"
+              }
+            }
+          },
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

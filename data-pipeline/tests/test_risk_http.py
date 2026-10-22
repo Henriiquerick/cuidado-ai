@@ -21,10 +21,11 @@ sys.path.insert(0, str(ROOT / 'data-pipeline/src'))
 from risk_http.application import Application, DatabaseReader, parse_origins
 from risk_http.server import Server, LOGGER
 from location_query.service import assess_location
+from risk_http.mobile_projection import project_mobile
 from location_http_contract_assertions import validate
 from test_location_query import stored_row
 
-SCHEMA = json.loads((ROOT / 'contracts/location-risk-query.v1.schema.json').read_text(encoding='utf-8'))
+SCHEMA = json.loads((ROOT / 'contracts/mobile-risk-assessment.v1.schema.json').read_text(encoding='utf-8'))
 
 
 class RiskHTTPTests(unittest.TestCase):
@@ -66,9 +67,9 @@ class RiskHTTPTests(unittest.TestCase):
     def test_available_contract_reasons_version_and_zero_preserved(self):
         status, headers, body = self.request()
         self.assertEqual(status, 200)
-        self.assertEqual(body, assess_location(-23.55, -46.63, self.reader))
+        self.assertEqual(body, project_mobile(assess_location(-23.55, -46.63, self.reader)))
         self.assertEqual(body['overall']['index'], 0.0)
-        self.assertEqual(body['robbery']['reasons'], ['RECENT_ROBBERY_CONCENTRATION'])
+        self.assertNotIn('reasons', body['robbery'])
         self.assertEqual(body['contract_version'], '1.0.0')
         self.assert_contract(body)
         self.assertEqual(headers['Cache-Control'], 'no-store')
@@ -119,7 +120,7 @@ class RiskHTTPTests(unittest.TestCase):
         with patch('h3.latlng_to_cell', wraps=conversion) as called:
             status, _, body = self.request('/v1/risk/location?lat=-23.559&lon=-46.615')
         self.assertEqual(status, 503)
-        self.assertEqual(body['h3_cell'], '88a8100c29fffff')
+        self.assertNotIn('h3_cell', body)
         self.reader.lookup.assert_called_once_with('88a8100c29fffff')
         self.assertEqual([c.args[2] for c in called.call_args_list], [9])
 
@@ -150,7 +151,8 @@ class RiskHTTPTests(unittest.TestCase):
         log = json.loads(self.logs.getvalue().splitlines()[-1])
         self.assertEqual(set(log), {'request_id', 'status', 'duration_ms', 'snapshot_id'})
         self.assertEqual(log['request_id'], headers['X-Request-ID'])
-        self.assertEqual(log['snapshot_id'], body['snapshot_id'])
+        self.assertEqual(log['snapshot_id'], stored_row()['snapshot_id'])
+        self.assertNotIn('snapshot_id', body)
         self.assertGreaterEqual(log['duration_ms'], 0)
         for forbidden in ('lat', 'lon', '-23.55', '-46.63', '/v1/risk', 'SELECT', 'password'):
             self.assertNotIn(forbidden, self.logs.getvalue())

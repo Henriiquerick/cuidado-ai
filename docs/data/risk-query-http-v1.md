@@ -1,4 +1,16 @@
-# Internal Risk Query HTTP API — Sprint 2.3
+# Risk Query HTTP API — Sprints 2.3 e 2.4
+
+## Atualização vigente — Sprint 2.4
+
+`GET /v1/risk/location` agora retorna exclusivamente [Mobile Risk Assessment v1](mobile-risk-assessment-v1.md), definido no [schema público](../../contracts/mobile-risk-assessment.v1.schema.json). O serviço Python e seu contrato interno continuam intactos. A projeção remove H3, IDs/versões internos e reasons; preserva status, índices/confidence, período e NULL. Acrescenta versão do contrato mobile e disclaimer obrigatório. Clientes experimentais do HTTP anterior precisam migrar; não há endpoint que retorne o DTO interno.
+
+A política de status HTTP, validação de entrada, reader obrigatório, logs sem coordenadas, CORS explícito e health/readiness continuam conforme abaixo. Os testes HTTP validam o schema mobile, enquanto os testes do serviço continuam verificando reasons/versões internos. O benchmark compara o HTTP à **projeção** da resposta do serviço.
+
+Loopback permanece o padrão. A única extensão de bind é `--dev-lan-host <IPv4 privado local>`, desabilitada por padrão e validada contra interfaces Ethernet/Wi-Fi ativas do Windows. Não aceita wildcard ou endereço público. Veja [execução LAN, firewall e Expo](../mobile/risk-integration-v1.md). Não há deployment público ou autenticação nesta fase.
+
+## Registro da implementação original — Sprint 2.3
+
+As seções abaixo documentam o estado original, preservado para rastreabilidade. As referências a DTO interno integral, ausência de modo LAN e ausência de mobile foram substituídas pela atualização acima. O [relatório original](../../data-pipeline/reports/cellphones_2026_risk_http_api.md) continua histórico.
 
 Transporte HTTP local e somente leitura sobre o [Location Risk Query v1](location-risk-query-v1.md). O [schema existente](../../contracts/location-risk-query.v1.schema.json) permanece a fonte de verdade para respostas de domínio. Não há alterações no Risk Engine, índices, modelos, snapshot, semântica H3, migrations ou mobile.
 

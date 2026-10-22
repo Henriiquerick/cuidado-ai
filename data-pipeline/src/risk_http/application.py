@@ -8,7 +8,8 @@ from urllib.parse import parse_qs, urlsplit
 import psycopg
 
 from location_query.postgres import READER_ROLE, open_reader
-from location_query.service import assess_location, empty_response
+from location_query.service import assess_location
+from risk_http.mobile_projection import project_mobile
 
 HTTP_STATUS = {'ASSESSMENT_AVAILABLE': 200, 'ASSESSMENT_PARTIAL': 200,
                'CELL_NOT_OBSERVED': 200, 'INVALID_LOCATION': 400, 'NO_ACTIVE_SNAPSHOT': 503}
@@ -125,7 +126,8 @@ class Application:
             else:
                 lat, lon = coordinates(parsed.query)
                 result = assess_location(lat, lon, self.reader)
-                response = Response(HTTP_STATUS[result['status']], result, result['status'], result['snapshot_id'])
+                response = Response(HTTP_STATUS[result['status']], project_mobile(result),
+                                    result['status'], result['snapshot_id'])
         except psycopg.Error:
             # Details can contain DSNs, private relation names or server messages.
             code = 'NOT_READY' if parsed.path == '/ready' else 'SERVICE_UNAVAILABLE'

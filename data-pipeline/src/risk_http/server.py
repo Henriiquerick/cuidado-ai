@@ -1,4 +1,4 @@
-"""Minimal internal HTTP server, deliberately bound to loopback only."""
+"""Development HTTP server: loopback by default, explicitly validated LAN opt-in."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +13,7 @@ if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from risk_http.application import Application, error_response
+from risk_http.lan import bind_host
 
 LOGGER = logging.getLogger('cuidado_ai.risk_http')
 
@@ -82,9 +83,9 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, application, port=0):
+    def __init__(self, application, port=0, dev_lan_host=None):
         self.application = application
-        super().__init__(('127.0.0.1', port), Handler)
+        super().__init__((bind_host(dev_lan_host), port), Handler)
 
     def handle_error(self, request, client_address):
         # Never use socketserver's default traceback/request-address logger.
@@ -93,15 +94,16 @@ class Server(ThreadingHTTPServer):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Internal read-only Risk Query HTTP API (loopback only).')
+    parser = argparse.ArgumentParser(description='Read-only development Risk Query HTTP API.')
     parser.add_argument('--port', type=int, default=8080)
+    parser.add_argument('--dev-lan-host', help='Explicit private IPv4 on a local active Ethernet/Wi-Fi interface.')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('Port must be between 0 and 65535.')
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     try:
         app = Application.from_environment()
-        with Server(app, args.port) as server:
+        with Server(app, args.port, args.dev_lan_host) as server:
             server.serve_forever()
     except KeyboardInterrupt:
         return 0

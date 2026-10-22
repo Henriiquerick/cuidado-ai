@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 from location_query.postgres import open_reader
 from location_query.service import assess_location
 from risk_http.application import Application
+from risk_http.mobile_projection import project_mobile
 from risk_http.server import LOGGER, Server
 
 POINTS = ((-23.559, -46.615), (-23.5505, -46.6333), (0.0, 0.0))
@@ -78,7 +79,7 @@ def run(count):
                     start = perf_counter()
                     status, body = request(server.server_port, f'/v1/risk/location?lat={lat}&lon={lon}')
                     http.append((perf_counter() - start) * 1000)
-                    if status != 200 or body != result:
+                    if status != 200 or body != project_mobile(result):
                         raise ValueError('HTTP response differs from service response.')
             finally:
                 server.shutdown()
@@ -98,7 +99,7 @@ def run(count):
             'http_roundtrip_new_connections': metrics(http), 'health': {'http_status': health[0], 'body': health[1]},
             'readiness': {'http_status': 200, 'body': {'status': 'READY'}},
             'example': {'request': 'GET /v1/risk/location?lat=-23.559&lon=-46.615',
-                        'http_status': 200, 'response': expected[0]},
+                        'http_status': 200, 'response': project_mobile(expected[0])},
             'logs_checked': len(log_lines), 'example_log': log_lines[0]}
 
 
