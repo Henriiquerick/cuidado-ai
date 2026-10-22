@@ -1,0 +1,29 @@
+{
+  "version": "risk-index-v0.1.0",
+  "train_start": "2026-01-01",
+  "train_end": "2026-06-30",
+  "validation_start": "2026-07-01",
+  "validation_end": "2026-08-31",
+  "baseline_resolution": 8,
+  "detail_resolution": 9,
+  "support": {
+    "minimum_sample_size": 20,
+    "min_active_days": 5,
+    "min_active_months": 2,
+    "max_day_share": 0.25,
+    "max_top3_day_share": 0.5
+  },
+  "composition_prior_strengths": [10, 20, 50],
+  "primary_prior_strength": 20,
+  "recency_half_lives_days": [30, 90],
+  "recency_blend_weights": [0.25, 0.5, 0.75],
+  "composition_blend_weights": [0.25, 0.5],
+  "log_cap_quantile": 0.95,
+  "top_fractions": [0.1, 0.2, 0.3],
+  "quantile_bins": 10,
+  "primary_scenario": "volume_rank",
+  "high_concentration_percentile": 90,
+  "confidence_supported": "MEDIUM",
+  "confidence_unsupported": "LOW",
+  "temporal_context": "ALL_TIMES"
+}

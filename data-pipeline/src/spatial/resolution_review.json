@@ -1,0 +1,8 @@
+{
+  "source_sha256": "7d3ccc31c42c155fe8d04d806f125be7731517b1e7621423d05ba209a5de59c6",
+  "capital_envelope": [-24.05, -23.31, -46.89, -46.31],
+  "total_events": 88787,
+  "occupied_cells": {"8": 1466, "9": 7802, "10": 23289},
+  "recommended_initial_resolution": 8,
+  "recommendation": "Recomendo inicialmente resolução 8 para a base analítica, sujeita à revisão humana. Nesta população, ela tem mediana de 27,5 eventos por célula e 14,26% das células com 1–5 eventos. A resolução 9 reduz a mediana a 5 e eleva a esparsidade a 57,04%; na 10, a mediana é 2 e a esparsidade 86,45%. A resolução 8 prioriza suporte estatístico, menor singularização e menor volume de polígonos, ao custo de menor detalhe espacial e áreas mais amplas para geofencing. Manter 9 como candidata a visualização detalhada, condicionada a regras de suporte/privacidade; não adotar 10 como padrão com estes dados. Ainda é necessário reavaliar janelas recentes, recortes temporais e a qualidade posicional antes de uso operacional. Esta recomendação é específica do snapshot e envelope acima, não uma prova de estabilidade nem uma decisão de produto definitiva."
+}

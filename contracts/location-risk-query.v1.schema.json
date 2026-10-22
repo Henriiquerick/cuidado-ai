@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Location Risk Query v1 (internal)",
+  "description": "Historical relative indices, never a probability. No location is stored. Missing evidence never means safe.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "serving_contract_version",
+    "reasons_version",
+    "snapshot_id",
+    "h3_cell",
+    "h3_resolution",
+    "reference_start",
+    "reference_end",
+    "status",
+    "model_version",
+    "data_version",
+    "overall",
+    "theft",
+    "robbery"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0.0",
+      "type": "string"
+    },
+    "serving_contract_version": {
+      "enum": [
+        "1.0.0",
+        null
+      ]
+    },
+    "reasons_version": {
+      "enum": [
+        "1.0.0",
+        null
+      ]
+    },
+    "snapshot_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "h3_cell": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^88[0-9a-f]{13}$"
+    },
+    "h3_resolution": {
+      "enum": [
+        8,
+        null
+      ]
+    },
+    "reference_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "reference_end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "ASSESSMENT_AVAILABLE",
+        "ASSESSMENT_PARTIAL",
+        "CELL_NOT_OBSERVED",
+        "NO_ACTIVE_SNAPSHOT",
+        "INVALID_LOCATION"
+      ]
+    },
+    "model_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^risk-serving-model-1\\.0\\.0\\+[0-9a-f]{64}$"
+    },
+    "data_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "overall": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence",
+        "reasons"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "HIGH_HISTORICAL_CONCENTRATION",
+              "LIMITED_SAMPLE"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              },
+              "reasons": {
+                "const": [
+                  "LIMITED_SAMPLE"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              },
+              "reasons": {
+                "items": {
+                  "const": "HIGH_HISTORICAL_CONCENTRATION"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "theft": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence",
+        "reasons"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "RECENT_THEFT_CONCENTRATION",
+              "INSUFFICIENT_CATEGORY_SUPPORT"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              },
+              "reasons": {
+                "const": [
+                  "INSUFFICIENT_CATEGORY_SUPPORT"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              },
+              "reasons": {
+                "items": {
+                  "const": "RECENT_THEFT_CONCENTRATION"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "robbery": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "confidence",
+        "reasons"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "LOW",
+            "MEDIUM"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "RECENT_ROBBERY_CONCENTRATION",
+              "INSUFFICIENT_CATEGORY_SUPPORT"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "confidence": {
+                "const": "LOW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "index": {
+                "type": "null"
+              },
+              "reasons": {
+                "const": [
+                  "INSUFFICIENT_CATEGORY_SUPPORT"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "index": {
+                "type": "number"
+              },
+              "reasons": {
+                "items": {
+                  "const": "RECENT_ROBBERY_CONCENTRATION"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "INVALID_LOCATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "snapshot_id": {
+            "type": "null"
+          },
+          "serving_contract_version": {
+            "type": "null"
+          },
+          "reasons_version": {
+            "type": "null"
+          },
+          "reference_start": {
+            "type": "null"
+          },
+          "reference_end": {
+            "type": "null"
+          },
+          "model_version": {
+            "type": "null"
+          },
+          "data_version": {
+            "type": "null"
+          },
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          },
+          "h3_cell": {
+            "type": "null"
+          },
+          "h3_resolution": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "h3_cell": {
+            "type": "string"
+          },
+          "h3_resolution": {
+            "const": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NO_ACTIVE_SNAPSHOT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "snapshot_id": {
+            "type": "null"
+          },
+          "serving_contract_version": {
+            "type": "null"
+          },
+          "reasons_version": {
+            "type": "null"
+          },
+          "reference_start": {
+            "type": "null"
+          },
+          "reference_end": {
+            "type": "null"
+          },
+          "model_version": {
+            "type": "null"
+          },
+          "data_version": {
+            "type": "null"
+          },
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "CELL_NOT_OBSERVED",
+              "ASSESSMENT_AVAILABLE",
+              "ASSESSMENT_PARTIAL"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string"
+          },
+          "serving_contract_version": {
+            "type": "string"
+          },
+          "reasons_version": {
+            "type": "string"
+          },
+          "reference_start": {
+            "type": "string"
+          },
+          "reference_end": {
+            "type": "string"
+          },
+          "model_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "CELL_NOT_OBSERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall": {
+            "type": "null"
+          },
+          "theft": {
+            "type": "null"
+          },
+          "robbery": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ASSESSMENT_AVAILABLE",
+              "ASSESSMENT_PARTIAL"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall": {
+            "type": "object"
+          },
+          "theft": {
+            "type": "object"
+          },
+          "robbery": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ASSESSMENT_AVAILABLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          },
+          "theft": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          },
+          "robbery": {
+            "properties": {
+              "index": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ASSESSMENT_PARTIAL"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "overall": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "theft": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "robbery": {
+                "properties": {
+                  "index": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

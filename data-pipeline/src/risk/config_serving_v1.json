@@ -1,0 +1,16 @@
+{
+  "version": "risk-serving-model-1.0.0",
+  "contract_version": "1.0.0",
+  "reasons_version": "1.0.0",
+  "spatial_view": "r8_parent",
+  "h3_resolution": 8,
+  "models": {"overall": "volume_rank", "theft": "recency_90", "robbery": "volume_recency_w0.5"},
+  "temporal_modifier_enabled": false,
+  "support": {"minimum_sample_size": 20, "min_active_days": 5, "min_active_months": 2, "max_day_share": 0.25, "max_top3_day_share": 0.5},
+  "recency_half_lives_days": [90],
+  "blend_weights": [0.5],
+  "blend_half_life_days": 90,
+  "train_quantiles": [0.25, 0.5, 0.75, 0.95],
+  "temporal": {"unknown_period_bucket": "__OTHER__"},
+  "concentration_reason_minimum_index": 90
+}

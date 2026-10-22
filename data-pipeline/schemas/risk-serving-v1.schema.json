@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Risk Serving v1",
+  "description": "One experimental historical concentration assessment per occupied cell and snapshot. Indices are relative internal positions, never probabilities, percentages of risk, or victimization chances. Unavailable indices must be null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "h3_cell", "h3_resolution", "generated_at", "reference_start", "reference_end", "overall_index", "overall_confidence", "theft_index", "theft_confidence", "robbery_index", "robbery_confidence", "sample_size", "active_days", "active_months", "model_version", "data_version", "reasons_version", "reasons"],
+  "properties": {
+    "contract_version": {"type": "string", "const": "1.0.0"},
+    "h3_cell": {"type": "string", "pattern": "^88[0-9a-f]{13}$", "description": "Valid H3 cell at resolution 8; actual validity is also checked by the exporter."},
+    "h3_resolution": {"type": "integer", "const": 8},
+    "generated_at": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "Explicit UTC snapshot timestamp; fixed when reproducing the snapshot. Not source freshness."},
+    "reference_start": {"type": "string", "format": "date", "description": "Inclusive occurrence date, in the local calendar of the source."},
+    "reference_end": {"type": "string", "format": "date", "description": "Inclusive occurrence and registration availability cutoff, in the local calendar of the source."},
+    "overall_index": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "overall_confidence": {"type": "string", "enum": ["LOW", "MEDIUM"]},
+    "theft_index": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "theft_confidence": {"type": "string", "enum": ["LOW", "MEDIUM"]},
+    "robbery_index": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "robbery_confidence": {"type": "string", "enum": ["LOW", "MEDIUM"]},
+    "sample_size": {"type": "integer", "minimum": 1, "description": "Total eligible historical events in this cell, including cells without sufficient support. Not population exposure or category support."},
+    "active_days": {"type": "integer", "minimum": 1, "description": "Distinct occurrence dates in the total sample, not monitored days."},
+    "active_months": {"type": "integer", "minimum": 1, "description": "Distinct occurrence months in the total sample, not source availability."},
+    "model_version": {"type": "string", "pattern": "^risk-serving-model-[0-9]+\\.[0-9]+\\.[0-9]+\\+[0-9a-f]{64}$", "description": "Opaque model identifier including configuration and implementation identity."},
+    "data_version": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 identity of the input dataset bundle, independent of machine paths."},
+    "reasons_version": {"type": "string", "const": "1.0.0"},
+    "reasons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall", "theft", "robbery"],
+      "description": "Versioned, scope-specific codes; no user-facing prose. Arrays can be empty.",
+      "properties": {
+        "overall": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["HIGH_HISTORICAL_CONCENTRATION", "LIMITED_SAMPLE"]}},
+        "theft": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["RECENT_THEFT_CONCENTRATION", "INSUFFICIENT_CATEGORY_SUPPORT"]}},
+        "robbery": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["RECENT_ROBBERY_CONCENTRATION", "INSUFFICIENT_CATEGORY_SUPPORT"]}}
+      }
+    }
+  }
+}

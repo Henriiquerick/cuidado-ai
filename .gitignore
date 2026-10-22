@@ -12,6 +12,7 @@
 # Python and notebooks
 /data-pipeline/data/
 .venv/
+.venv-spatial/
 venv/
 __pycache__/
 *.py[cod]

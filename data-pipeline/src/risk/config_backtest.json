@@ -1,0 +1,30 @@
+{
+  "version": "risk-backtest-1.7.0",
+  "train_start": "2026-01-01",
+  "origins": [
+    {"train_end": "2026-03-31", "validation_start": "2026-04-01", "validation_end": "2026-04-30"},
+    {"train_end": "2026-04-30", "validation_start": "2026-05-01", "validation_end": "2026-05-31"},
+    {"train_end": "2026-05-31", "validation_start": "2026-06-01", "validation_end": "2026-06-30"},
+    {"train_end": "2026-06-30", "validation_start": "2026-07-01", "validation_end": "2026-07-31"},
+    {"train_end": "2026-07-31", "validation_start": "2026-08-01", "validation_end": "2026-08-31"}
+  ],
+  "support": {"minimum_sample_size": 20, "min_active_days": 5, "min_active_months": 2, "max_day_share": 0.25, "max_top3_day_share": 0.5},
+  "recency_half_lives_days": [30, 90],
+  "blend_weights": [0.25, 0.5, 0.75],
+  "blend_half_life_days": 90,
+  "train_quantiles": [0.25, 0.5, 0.75, 0.95],
+  "top_fractions": [0.1, 0.2, 0.3],
+  "selection": {
+    "required_windows": 5,
+    "minimum_wins_each_primary_metric": 4,
+    "minimum_median_spearman_gain": 0.005,
+    "minimum_median_top20_gain_pp": 0.1,
+    "maximum_spearman_loss": 0.02,
+    "maximum_capture_loss_pp": 1.0,
+    "numeric_tolerance": 1e-12,
+    "candidate_order": ["recency_90", "recency_30", "volume_recency_w0.25", "volume_recency_w0.5", "volume_recency_w0.75"]
+  },
+  "temporal": {"global_pseudocount_per_bucket": 0.5, "local_prior_strength": 20, "unknown_period_bucket": "__OTHER__"},
+  "confidence_supported": "MEDIUM",
+  "confidence_unsupported": "LOW"
+}
