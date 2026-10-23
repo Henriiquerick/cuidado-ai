@@ -28,25 +28,28 @@ function errorMessage(error: unknown): string {
     case 'LOCATION_UNAVAILABLE': return 'Não foi possível obter a localização atual. Tente novamente.';
     case 'INVALID_LOCATION': return 'Não foi possível consultar esta localização.';
     case 'MALFORMED_RESPONSE': return 'A resposta recebida não pôde ser validada. Tente novamente mais tarde.';
-    case 'SERVICE_UNAVAILABLE': return 'Serviço indisponível no momento. Tente novamente mais tarde.';
-    default: return 'Não foi possível conectar ao serviço. Verifique a conexão e tente novamente.';
+    case 'SERVICE_UNAVAILABLE': return 'Não conseguimos consultar os dados agora. Tente novamente em alguns instantes.';
+    default: return 'Não conseguimos consultar os dados agora. Tente novamente em alguns instantes.';
   }
 }
 
-// No coordinates or response history are retained. Each run supersedes the last.
+// No history is retained. A callback supplies only the current transient map point.
 export function createQueryController(publish: (state: QueryState) => void,
-  query: (point: Coordinates, signal: AbortSignal) => Promise<Assessment>) {
+  query: (point: Coordinates, signal: AbortSignal) => Promise<Assessment>,
+  publishPoint: (point: Coordinates | null) => void = () => {}) {
   let current: AbortController | undefined;
   return {
-    cancel() { current?.abort(); },
+    cancel() { current?.abort(); publishPoint(null); },
     async run(locate: (signal: AbortSignal) => Promise<Coordinates>) {
       current?.abort();
       const request = new AbortController();
       current = request;
+      publishPoint(null);
       publish({ kind: 'loading' });
       try {
         const point = await locate(request.signal);
         if (request.signal.aborted) return;
+        publishPoint(point);
         const result = await query(point, request.signal);
         if (!request.signal.aborted) publish(assessmentState(result));
       } catch (error) {

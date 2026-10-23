@@ -1,0 +1,31 @@
+# EAS archives start at the Git root of this monorepo. Ship only the mobile app.
+/*
+!/mobile/
+!/.easignore
+# This replaces .gitignore for the EAS archive. No local credentials or datasets.
+**/node_modules/**
+**/.git/**
+**/.expo/**
+**/.env
+**/.env.*
+**/credentials.json
+**/*.keystore
+**/*.jks
+**/*.pem
+**/*.key
+**/*.p8
+**/*.p12
+**/*.mobileprovision
+**/*.apk
+**/*.aab
+**/android/**
+**/ios/**
+**/dist/**
+**/build/**
+**/coverage/**
+**/data-pipeline/**
+**/*.xlsx
+**/*.parquet
+**/*.duckdb*
+**/*.log
+**/*.tmp

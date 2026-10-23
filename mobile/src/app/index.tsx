@@ -1,87 +1,92 @@
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
+import ActionButton from '@/components/action-button';
+import RegionMap from '@/components/region-map';
+import RiskPanel from '@/components/risk-panel';
+import { MAP_PRIVACY, mapPresentation } from '@/experience/map-model';
+import type { LocationMode } from '@/experience/map-model';
 import { devCoordinates, fetchAssessment } from '@/risk/client';
-import { DISCLAIMER } from '@/risk/contract';
-import type { Scope } from '@/risk/contract';
+import type { Coordinates } from '@/risk/client';
 import { createQueryController } from '@/risk/controller';
 import type { QueryState } from '@/risk/controller';
 import { locateDevice } from '@/risk/device-location';
-import { dateLabel, indexLabel } from '@/risk/presentation';
-
-function AssessmentCard({ title, scope }: { title: string; scope: Scope | null }) {
-  return <View style={styles.card}>
-    <Text style={styles.label}>{title}</Text>
-    <Text style={scope?.index != null ? styles.index : styles.body}>{indexLabel(scope)}</Text>
-    {scope && <Text style={styles.body}>Confiança dos dados: {scope.confidence === 'MEDIUM' ? 'Média' : 'Baixa'}</Text>}
-  </View>;
-}
 
 export default function HomeScreen() {
   const [state, setState] = useState<QueryState>({ kind: 'idle' });
-  const [controller] = useState(() => createQueryController(setState, (point, signal) =>
-    fetchAssessment(process.env.EXPO_PUBLIC_RISK_API_URL, point, signal)));
+  const [point, setPoint] = useState<Coordinates | null>(null);
+  const [mode, setMode] = useState<LocationMode>('DEVICE');
+  const [centerRequest, setCenterRequest] = useState(0);
+  const [details, setDetails] = useState(false);
+  const [controller] = useState(() => createQueryController(setState, (location, signal) =>
+    fetchAssessment(process.env.EXPO_PUBLIC_RISK_API_URL, location, signal), setPoint));
   useEffect(() => {
     const subscription = AppState.addEventListener('change', next => {
-      if (next === 'background') { controller.cancel(); setState({ kind: 'idle' }); }
+      if (next === 'background') { controller.cancel(); setState({ kind: 'idle' }); setDetails(false); }
     });
     return () => { controller.cancel(); subscription.remove(); };
   }, [controller]);
 
-  const assessment = 'assessment' in state ? state.assessment : null;
   const busy = state.kind === 'loading';
-  const queryDev = () => controller.run(async () => devCoordinates(
-    process.env.EXPO_PUBLIC_RISK_DEV_LATITUDE, process.env.EXPO_PUBLIC_RISK_DEV_LONGITUDE));
-  const queryDevice = () => controller.run(signal => locateDevice({
-    requestPermission: async () => (await Location.requestForegroundPermissionsAsync()).status === 'granted',
-    currentPosition: async () => {
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      return { latitude: location.coords.latitude, longitude: location.coords.longitude };
-    },
-  }, signal));
+  const map = mapPresentation(point, mode);
+  const queryDev = () => {
+    setMode('DEV'); setDetails(false);
+    void controller.run(async () => devCoordinates(process.env.EXPO_PUBLIC_RISK_DEV_LATITUDE, process.env.EXPO_PUBLIC_RISK_DEV_LONGITUDE));
+  };
+  const queryDevice = () => {
+    setMode('DEVICE'); setDetails(false);
+    void controller.run(signal => locateDevice({
+      requestPermission: async () => (await Location.requestForegroundPermissionsAsync()).status === 'granted',
+      currentPosition: async () => {
+        const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        return { latitude: location.coords.latitude, longitude: location.coords.longitude };
+      },
+    }, signal));
+  };
 
   return <SafeAreaView style={styles.screen}>
     <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.brand}>Cuidado Aí</Text>
-      <Text style={styles.title}>Segurança nesta região</Text>
-      <Text style={styles.body}>Versão experimental · dados históricos</Text>
-      <View style={styles.actions}>
-        <Button title="Consultar ponto de desenvolvimento" disabled={busy} onPress={queryDev} />
-        <Button title="Usar minha localização agora" disabled={busy} onPress={queryDevice} />
+      <View style={styles.header}>
+        <View style={styles.brandMark} importantForAccessibility="no" accessibilityElementsHidden><Text style={styles.brandLetter}>C</Text></View>
+        <View style={styles.brandText}><Text accessibilityRole="header" style={styles.brand}>Cuidado Aí</Text>
+          <Text style={styles.subtitle}>Informação para o seu caminho</Text></View>
       </View>
-      <Text style={styles.body}>A localização do aparelho só será consultada com sua permissão, para esta consulta. Não criamos histórico de localização.</Text>
-      <View accessibilityLiveRegion="polite" style={styles.result}>
-        {state.kind === 'idle' && <Text style={styles.body}>Escolha como consultar a região.</Text>}
-        {busy && <View style={styles.loading}><ActivityIndicator /><Text style={styles.body}>Consultando dados históricos…</Text>
-          <Button title="Cancelar" onPress={() => { controller.cancel(); setState({ kind: 'idle' }); }} /></View>}
-        {'message' in state && state.message !== '' && <Text style={styles.body}>{state.message}</Text>}
-        {assessment && <>
-          <AssessmentCard title="Geral" scope={assessment.overall} />
-          <AssessmentCard title="Furto" scope={assessment.theft} />
-          <AssessmentCard title="Roubo" scope={assessment.robbery} />
-          {assessment.reference.start && assessment.reference.end && <Text style={styles.body}>
-            Dados históricos: {dateLabel(assessment.reference.start)} – {dateLabel(assessment.reference.end)}
-          </Text>}
-        </>}
+      <View style={styles.mapSection}>
+        <RegionMap point={point} mode={mode} centerRequest={centerRequest} />
+        <View style={styles.locationRow}><Text style={styles.locationLabel}>{map.locationLabel}</Text>
+          <Text style={styles.experimental}>EXPERIMENTAL</Text></View>
+        <ActionButton label={busy ? 'Consulta em andamento…' : 'Consultar minha localização'} disabled={busy}
+          hint="Solicita permissão e obtém sua posição uma única vez para consultar dados históricos" onPress={queryDevice} />
+        {map.canRecenter && <ActionButton secondary label="Centralizar no ponto consultado"
+          hint="Move somente o mapa. Não obtém nova localização nem altera a avaliação" onPress={() => setCenterRequest(value => value + 1)} />}
+        {busy && <ActionButton secondary label="Cancelar consulta" onPress={() => { controller.cancel(); setState({ kind: 'idle' }); }} />}
+        {point && <Text style={styles.small}>A avaliação é do ponto consultado. Mover o mapa não consulta outras regiões.</Text>}
       </View>
-      <Text style={styles.disclaimer}>{DISCLAIMER}</Text>
+      <RiskPanel state={state} details={details} onToggleDetails={() => setDetails(value => !value)} />
+      <View style={styles.privacy}><Text style={styles.privacyTitle}>Sua localização, sob seu controle</Text>
+        <Text style={styles.small}>Sem acompanhamento contínuo ou histórico de localização. Para atualizar sua posição, faça uma nova consulta.</Text>
+        <Text style={styles.small}>{MAP_PRIVACY}</Text></View>
+      {__DEV__ && <View style={styles.development}>
+        <Text style={styles.small}>Teste de desenvolvimento · ponto sintético</Text>
+        <ActionButton secondary label="Consultar ponto DEV" disabled={busy} onPress={queryDev} />
+      </View>}
     </ScrollView>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f5f6f8' },
-  content: { padding: 24, gap: 16, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  brand: { fontSize: 28, fontWeight: '700', color: '#172838' },
-  title: { fontSize: 23, fontWeight: '600', color: '#172838' },
-  body: { fontSize: 16, lineHeight: 24, color: '#334454' },
-  actions: { gap: 12 },
-  result: { gap: 12 },
-  loading: { gap: 12, alignItems: 'center' },
-  card: { padding: 18, gap: 8, borderRadius: 8, borderWidth: 1, borderColor: '#d4dce3', backgroundColor: '#fff' },
-  label: { fontSize: 18, fontWeight: '600', color: '#172838' },
-  index: { fontSize: 30, fontWeight: '700', color: '#172838' },
-  disclaimer: { fontSize: 15, lineHeight: 23, color: '#334454', marginTop: 8 },
+  screen: { flex: 1, backgroundColor: '#F4F5F0' },
+  content: { padding: 20, paddingBottom: 36, gap: 22, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  header: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 6 },
+  brandMark: { width: 44, height: 44, borderRadius: 16, backgroundColor: '#183B4E', justifyContent: 'center', alignItems: 'center' },
+  brandLetter: { fontSize: 25, fontWeight: '700', color: '#FFFFFF' },
+  brandText: { flex: 1 }, brand: { fontSize: 27, fontWeight: '700', color: '#183B4E' },
+  subtitle: { fontSize: 14, lineHeight: 22, color: '#526773' },
+  mapSection: { gap: 12 }, locationRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' },
+  locationLabel: { fontSize: 14, fontWeight: '600', color: '#354B58' },
+  experimental: { fontSize: 10, letterSpacing: 1, fontWeight: '600', color: '#526773' },
+  small: { fontSize: 14, lineHeight: 22, color: '#526773' },
+  privacy: { paddingHorizontal: 4, gap: 10 }, privacyTitle: { color: '#183B4E', fontSize: 16, lineHeight: 24, fontWeight: '600' },
+  development: { gap: 10, borderTopWidth: 1, borderTopColor: '#D5DFDF', paddingTop: 18 },
 });

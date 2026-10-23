@@ -7,6 +7,10 @@
 *.p8
 *.p12
 *.jks
+*.keystore
+credentials.json
+*.apk
+*.aab
 *.mobileprovision
 
 # Python and notebooks

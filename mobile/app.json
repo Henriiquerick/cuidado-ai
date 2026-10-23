@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Cuidado Aí",
+    "slug": "cuidado-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "cuidadoai",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
@@ -17,6 +17,7 @@
       }
     },
     "android": {
+      "package": "com.cuidadoai.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -31,6 +32,8 @@
     },
     "plugins": [
       "expo-router",
+      "expo-dev-client",
+      "./plugins/with-android-maps.cjs",
       [
         "expo-location",
         {
