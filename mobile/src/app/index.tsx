@@ -19,11 +19,16 @@ export default function HomeScreen() {
   const [mode, setMode] = useState<LocationMode>('DEVICE');
   const [centerRequest, setCenterRequest] = useState(0);
   const [details, setDetails] = useState(false);
+  const [deviceAttempts, setDeviceAttempts] = useState(0);
+  const [deviceStage, setDeviceStage] = useState('aguardando toque');
   const [controller] = useState(() => createQueryController(setState, (location, signal) =>
     fetchAssessment(process.env.EXPO_PUBLIC_RISK_API_URL, location, signal), setPoint));
   useEffect(() => {
     const subscription = AppState.addEventListener('change', next => {
-      if (next === 'background') { controller.cancel(); setState({ kind: 'idle' }); setDetails(false); }
+      if (next === 'background') {
+        if (__DEV__) setDeviceStage('consulta cancelada: app em segundo plano');
+        controller.cancel(); setState({ kind: 'idle' }); setDetails(false);
+      }
     });
     return () => { controller.cancel(); subscription.remove(); };
   }, [controller]);
@@ -35,11 +40,23 @@ export default function HomeScreen() {
     void controller.run(async () => devCoordinates(process.env.EXPO_PUBLIC_RISK_DEV_LATITUDE, process.env.EXPO_PUBLIC_RISK_DEV_LONGITUDE));
   };
   const queryDevice = () => {
+    if (__DEV__) { setDeviceAttempts(value => value + 1); setDeviceStage('toque recebido'); }
     setMode('DEVICE'); setDetails(false);
     void controller.run(signal => locateDevice({
-      requestPermission: async () => (await Location.requestForegroundPermissionsAsync()).status === 'granted',
+      hasPermission: async () => {
+        if (__DEV__) setDeviceStage('consultando permissão existente');
+        return (await Location.getForegroundPermissionsAsync()).status === 'granted';
+      },
+      requestPermission: async () => {
+        if (__DEV__) setDeviceStage('verificando permissão');
+        const granted = (await Location.requestForegroundPermissionsAsync()).status === 'granted';
+        if (__DEV__) setDeviceStage(granted ? 'permissão concedida' : 'permissão negada');
+        return granted;
+      },
       currentPosition: async () => {
+        if (__DEV__) setDeviceStage('aguardando posição do Android');
         const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        if (__DEV__) setDeviceStage('posição recebida');
         return { latitude: location.coords.latitude, longitude: location.coords.longitude };
       },
     }, signal));
@@ -58,6 +75,7 @@ export default function HomeScreen() {
           <Text style={styles.experimental}>EXPERIMENTAL</Text></View>
         <ActionButton label={busy ? 'Consulta em andamento…' : 'Consultar minha localização'} disabled={busy}
           hint="Solicita permissão e obtém sua posição uma única vez para consultar dados históricos" onPress={queryDevice} />
+        {__DEV__ && <Text style={styles.small}>DEVICE · toques {deviceAttempts} · {deviceStage} · consulta {state.kind}</Text>}
         {map.canRecenter && <ActionButton secondary label="Centralizar no ponto consultado"
           hint="Move somente o mapa. Não obtém nova localização nem altera a avaliação" onPress={() => setCenterRequest(value => value + 1)} />}
         {busy && <ActionButton secondary label="Cancelar consulta" onPress={() => { controller.cancel(); setState({ kind: 'idle' }); }} />}

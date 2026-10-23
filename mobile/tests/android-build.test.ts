@@ -77,7 +77,8 @@ test('EAS archive excludes credentials, native output and data pipeline from the
     'data-pipeline/local/database.env', 'mobile/node_modules/package/index.js']) {
     assert.equal(ignore.ignores(path), true, path);
   }
-  for (const path of ['mobile/package.json', 'mobile/package-lock.json', 'mobile/app.json', 'mobile/eas.json',
+  // EAS fs.cp checks the directory itself before walking its children.
+  for (const path of ['mobile', 'mobile/package.json', 'mobile/package-lock.json', 'mobile/app.json', 'mobile/eas.json',
     'mobile/plugins/with-android-maps.cjs', 'mobile/src/app/index.tsx', 'mobile/assets/images/icon.png']) {
     assert.equal(ignore.ignores(path), false, path);
   }
