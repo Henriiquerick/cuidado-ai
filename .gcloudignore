@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!.dockerignore
+!data-pipeline/
+!data-pipeline/requirements-alpha.txt
+!data-pipeline/src/
+!data-pipeline/src/location_query/
+!data-pipeline/src/location_query/*.py
+!data-pipeline/src/risk_http/
+!data-pipeline/src/risk_http/__init__.py
+!data-pipeline/src/risk_http/application.py
+!data-pipeline/src/risk_http/mobile_projection.py
+!data-pipeline/src/alpha_api/
+!data-pipeline/src/alpha_api/*.py

@@ -151,6 +151,21 @@ class PostgreSQLTests(unittest.TestCase):
     def second_bundle(self):
         return artifact(self.directory.name, sequence=2)
 
+    def test_float_transport_precision_preserves_indices(self):
+        rows = deepcopy(list(self.bundle.rows))
+        row = next(row for row in rows if row['overall_index'] is not None)
+        row['overall_index'] = 57.123456789012344
+        bundle = replace(self.bundle, rows=tuple(rows), content_sha256=digest(rows))
+        self.connection.execute('SET extra_float_digits = 0')
+        with self.assertRaisesRegex(ValueError, 'contract content differs'):
+            load_snapshot(self.connection, bundle)
+        self.assert_empty()
+        self.connection.execute('SET extra_float_digits = 3')
+        self.assertEqual(load_snapshot(self.connection, bundle)['status'], 'loaded')
+        actual = self.connection.execute('SELECT overall_index FROM risk_private.risk_cell_assessments WHERE h3_cell=%s',
+                                         (row['h3_cell'],)).fetchone()[0]
+        self.assertEqual(actual, row['overall_index'])
+
     def insert_metadata(self, bundle=None, **changes):
         metadata = database_metadata(bundle or self.bundle) | changes
         self.connection.execute('INSERT INTO risk_private.risk_snapshots (' + ', '.join(SNAPSHOT_COLUMNS) +

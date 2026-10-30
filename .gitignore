@@ -61,3 +61,5 @@ CelularesSubtraidos_2026.xlsx
 cellphone_records.parquet
 cellphone_events.parquet
 cellphone_events_sp_capital.parquet
+
+prod-ca-2021.crt

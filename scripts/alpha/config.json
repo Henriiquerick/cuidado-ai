@@ -1,0 +1,29 @@
+{
+  "project_id": "cuidado-ai",
+  "region": "us-east4",
+  "service_name": "cuidado-ai-alpha",
+  "supabase": {
+    "project_name": "Cuidado-Ai-Alpha",
+    "project_ref": "mfhwvdpowqmhypugaplr",
+    "plan": "Free",
+    "reported_region": "East US / North Virginia",
+    "region_source": "user-confirmed"
+  },
+  "cost_policy": {
+    "target_additional_monthly_cost_brl": 0,
+    "alert_budget_monthly_brl": 10,
+    "budget_is_spending_cap": false,
+    "default_billing_recipients": true,
+    "paid_upgrades_addons_recurring_resources_require_explicit_approval": true
+  },
+  "proposed_cloud_run": {
+    "min_instances": 0,
+    "max_instances": 1,
+    "concurrency": 8,
+    "timeout_seconds": 20,
+    "cpu": 1,
+    "memory": "512Mi",
+    "billing": "request-based",
+    "deployed": false
+  }
+}

@@ -1,5 +1,12 @@
 {
   "build": {
+    "preview": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "environment": "preview",
+      "env": { "EXPO_PUBLIC_APP_ENV": "preview" },
+      "android": { "buildType": "apk", "credentialsSource": "remote" }
+    },
     "development": {
       "developmentClient": true,
       "distribution": "internal",

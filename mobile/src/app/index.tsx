@@ -1,4 +1,6 @@
 import * as Location from 'expo-location';
+import { Link } from 'expo-router';
+import FeedbackPanel from '@/components/feedback-panel';
 import { useEffect, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -82,6 +84,8 @@ export default function HomeScreen() {
         {point && <Text style={styles.small}>A avaliação é do ponto consultado. Mover o mapa não consulta outras regiões.</Text>}
       </View>
       <RiskPanel state={state} details={details} onToggleDetails={() => setDetails(value => !value)} />
+      {process.env.EXPO_PUBLIC_APP_ENV === 'preview' && 'assessment' in state && <FeedbackPanel status={state.assessment.status} />}
+      <Link href="/privacy">Privacidade</Link>
       <View style={styles.privacy}><Text style={styles.privacyTitle}>Sua localização, sob seu controle</Text>
         <Text style={styles.small}>Sem acompanhamento contínuo ou histórico de localização. Para atualizar sua posição, faça uma nova consulta.</Text>
         <Text style={styles.small}>{MAP_PRIVACY}</Text></View>

@@ -6,6 +6,12 @@ const { exp } = getConfig(process.cwd(), { skipPlugins: true });
 const sdk = require('expo/package.json').version;
 const key = process.env.GOOGLE_MAPS_ANDROID_API_KEY?.trim();
 const errors = [];
+if (process.env.EAS_BUILD_PROFILE === 'preview' || process.env.EXPO_PUBLIC_APP_ENV === 'preview') {
+  try {
+    const url = new URL(process.env.EXPO_PUBLIC_RISK_API_URL);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error();
+  } catch { errors.push('Preview requires the configured HTTPS Alpha API URL.'); }
+}
 if (!sdk.startsWith('57.')) errors.push('This development build requires Expo SDK 57.');
 if (!exp.android?.package) errors.push('android.package must be configured.');
 if (!key) errors.push('GOOGLE_MAPS_ANDROID_API_KEY is missing; configure the restricted native key outside Git.');

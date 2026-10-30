@@ -1,0 +1,10 @@
+{
+  "snapshot_id": "767a635d165701ecf2f2feb6f66dbcdf437074aa320fa55c5730c7ad505667a2",
+  "contract_version": "1.0.0",
+  "model_version": "risk-serving-model-1.0.0+a0bf84380d0fb4e714d98c227f9345f4c8fe3ca1cd1b8cfb063c6be221704296",
+  "data_version": "sha256:aca2e85955b46b5cc988a7905f535981d898a90b8d49375cbd9f3dc9b1567390",
+  "expected_cell_count": 1475,
+  "expected_sample_size": 87493,
+  "content_sha256": "f040369c53ecee927095696854b219ad6be18bb611cd9a614c3b080d4254136f",
+  "parquet_sha256": "d901bc4f4386398e6a3f458b583e5d488fcca68ebd029abe2dc18db770ac3989"
+}

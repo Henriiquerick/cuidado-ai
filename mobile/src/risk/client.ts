@@ -37,6 +37,8 @@ const HTTP_STATUS = { ASSESSMENT_AVAILABLE: 200, ASSESSMENT_PARTIAL: 200, CELL_N
 export async function fetchAssessment(baseUrl: string | undefined, point: Coordinates,
   signal?: AbortSignal, transport: typeof fetch = fetch, timeoutMs = 15000): Promise<Assessment> {
   const base = apiBaseUrl(baseUrl);
+  const alpha = process.env.EXPO_PUBLIC_APP_ENV === 'preview';
+  if (alpha && !base.startsWith('https://')) throw new RiskClientError('CONFIGURATION');
   if (!validCoordinates(point)) throw new RiskClientError('INVALID_LOCATION');
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -44,8 +46,10 @@ export async function fetchAssessment(baseUrl: string | undefined, point: Coordi
   if (signal?.aborted) controller.abort();
   const timer = setTimeout(cancel, timeoutMs);
   try {
-    const url = `${base}/v1/risk/location?lat=${encodeURIComponent(point.latitude)}&lon=${encodeURIComponent(point.longitude)}`;
-    const response = await transport(url, { method: 'GET', headers: { Accept: 'application/json' },
+    const url = alpha ? `${base}/v1/risk/location` : `${base}/v1/risk/location?lat=${encodeURIComponent(point.latitude)}&lon=${encodeURIComponent(point.longitude)}`;
+    const response = await transport(url, { method: alpha ? 'POST' : 'GET',
+      headers: alpha ? { Accept: 'application/json', 'Content-Type': 'application/json' } : { Accept: 'application/json' },
+      ...(alpha ? { body: JSON.stringify(point) } : {}),
       signal: controller.signal, credentials: 'omit', cache: 'no-store', redirect: 'error' });
     let raw: unknown;
     try { raw = await response.json(); } catch { throw new RiskClientError('MALFORMED_RESPONSE'); }
