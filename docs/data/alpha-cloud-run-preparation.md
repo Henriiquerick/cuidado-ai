@@ -1,5 +1,11 @@
 # Alpha — preparação revisável para Cloud Run
 
+**Estado em 30/10/2026:** provisionamento autorizado e deploy privado validado.
+Snapshot permanece inativo; não executar a ativação ou publicação sem nova
+aprovação. [Relatório com URL, digest e evidências](../../data-pipeline/reports/cellphones_2026_alpha_private_deploy_validation.md).
+Os passos abaixo foram a preparação usada; não recriar recursos ou repetir o
+build (foi autorizado e executado apenas um).
+
 Estado em 29/10/2026: persistência Supabase reconciliada e inativa; orçamento
 preventivo criado. Este documento e o renderer são preparação local, não deploy.
 

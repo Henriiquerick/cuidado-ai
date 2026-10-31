@@ -1,5 +1,13 @@
 # Sprint 2.6 — MVP Release Foundation (em andamento)
 
+## Deploy privado — 30/10/2026
+
+Build único auditado e deploy IAM concluídos em us-east4. Health 200; readiness
+503 NOT_READY; POST sintético 503 NO_ACTIVE_SNAPSHOT; anônimo 403. Snapshot
+reconciliado continua inativo. Conta temporária de build e grants removidos.
+Nenhum allUsers, APK preview ou tester. [Evidências completas](cellphones_2026_alpha_private_deploy_validation.md).
+Esta etapa está encerrada antes da ativação, aguardando aprovação humana.
+
 ## Estado consolidado — verificado em 29/10/2026
 
 Setup administrativo concluído e revalidado. Quatro migrations aplicadas no

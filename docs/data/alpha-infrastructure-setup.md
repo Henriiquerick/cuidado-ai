@@ -1,5 +1,13 @@
 # Infraestrutura Alpha — decisões de 24/10/2026
 
+## Deploy privado concluído — 30/10/2026
+
+Provisionamento mínimo autorizado, único build E2_STANDARD_2 concluído e conta
+temporária removida. Serviço privado em us-east4 validado com snapshot inativo.
+Secrets versão 1 e TLS verify-full conferidos; runtime sem grants no projeto.
+[Evidências finais](../../data-pipeline/reports/cellphones_2026_alpha_private_deploy_validation.md).
+Não repetir provisionamento/build, publicar ou ativar sem a aprovação aplicável.
+
 ## Estado consolidado — 29/10/2026
 
 Conexão administrativa salva e validada com TLS completo. Migrations e carga

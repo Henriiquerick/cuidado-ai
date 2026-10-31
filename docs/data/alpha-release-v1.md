@@ -1,5 +1,11 @@
 # Alpha Release v1 — preparação, não publicado
 
+Atualização de 30/10/2026: backend **implantado privadamente por IAM**, com imagem
+auditada por digest, guardrails conferidos e smoke validado com snapshot inativo.
+Ativação/publicação/testers/Preview APK não autorizados nesta etapa.
+[URL e evidências](../../data-pipeline/reports/cellphones_2026_alpha_private_deploy_validation.md).
+As referências abaixo à ausência de deploy descrevem o planejamento anterior.
+
 Atualização de 29/10/2026: projeto Google `cuidado-ai`, Cloud Run preparado para **us-east4**, próximo ao Supabase Free **Cuidado-Ai-Alpha / East US–North Virginia**. Snapshot reconciliado e inativo, com 1.475 células e soma sample_size 87.493. Alerta R$ 10/mês criado com destinatários padrão; não é autorização de despesa. Meta de custo adicional R$ 0, sem upgrade Pro. Recursos com custo recorrente exigem aprovação explícita. Consulte a [preparação revisável](alpha-cloud-run-preparation.md).
 
 ## Fronteiras
