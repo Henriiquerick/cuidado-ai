@@ -1,5 +1,25 @@
 # Infraestrutura Alpha — decisões de 24/10/2026
 
+## Estado atual — 31/10/2026
+
+Comentário opcional validado remotamente com IAM na nova revisão
+`cuidado-ai-alpha-00002-4nh`; invocação pública reaberta depois da validação.
+Único build adicional autorizado concluído; conta/grants temporários removidos.
+Escala, secrets e snapshot preservados. Preview atualizado auditado e instalado
+no Redmi; teste funcional sem cabo/PC ainda pendente.
+[Evidências](../../data-pipeline/reports/cellphones_2026_alpha_preview_validation.md).
+As seções seguintes registram fases anteriores.
+
+## Estado após ativação autorizada — 30/10/2026
+
+Snapshot `767a635d165701ecf2f2feb6f66dbcdf437074aa320fa55c5730c7ad505667a2`
+ativo, único e integralmente reconciliado. Cloud Run permanece privado. Health,
+ready e consulta sintética retornam 200, com índices/reasons iguais ao baseline.
+[Relatório](../../data-pipeline/reports/cellphones_2026_alpha_activation.md).
+Não executar novamente o preflight que exige zero ativos; usar a operação
+somente leitura `activate_approved_snapshot.py verify` quando necessário.
+Nenhuma publicação/tester/Preview APK autorizada nesta etapa.
+
 ## Deploy privado concluído — 30/10/2026
 
 Provisionamento mínimo autorizado, único build E2_STANDARD_2 concluído e conta

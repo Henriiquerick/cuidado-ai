@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cuidado.ai/contracts/feedback.v1.schema.json",
+  "title": "Alpha product feedback v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "helpful",
+    "reason_code",
+    "app_version",
+    "platform",
+    "assessment_status"
+  ],
+  "properties": {
+    "helpful": {
+      "type": "boolean"
+    },
+    "reason_code": {
+      "enum": [
+        null,
+        "NOT_UNDERSTOOD",
+        "INCORRECT_DATA",
+        "MORE_DETAILS",
+        "MAP_UNHELPFUL",
+        "USEFUL",
+        "OTHER",
+        "EASY_TO_UNDERSTAND",
+        "GUIDANCE_USEFUL",
+        "MAP_HELPFUL",
+        "ENOUGH_DETAIL",
+        "HELPED_DECISION",
+        "DID_NOT_UNDERSTAND",
+        "DATA_SEEMS_WRONG",
+        "WANTED_MORE_DETAIL",
+        "MAP_NOT_HELPFUL",
+        "GUIDANCE_NOT_USEFUL"
+      ]
+    },
+    "app_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[0-9.-]+$"
+    },
+    "platform": {
+      "enum": [
+        "android",
+        "ios"
+      ]
+    },
+    "assessment_status": {
+      "enum": [
+        "ASSESSMENT_AVAILABLE",
+        "ASSESSMENT_PARTIAL",
+        "CELL_NOT_OBSERVED",
+        "NO_ACTIVE_SNAPSHOT",
+        "INVALID_LOCATION"
+      ]
+    },
+    "comment": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500,
+      "description": "Optional product feedback. NFKC and trim; empty becomes null. Server also rejects HTML, contacts, coordinate/identifier patterns and common explicit personal-name patterns. Never logged or attached to location."
+    },
+    "taxonomy_version": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ],
+      "description": "Optional for old clients. New Preview always sends 2, including OTHER/null."
+    }
+  },
+  "$comment": "Temporary compatibility: legacy taxonomy v1 and strict v2. Optional taxonomy_version; absent version inferred from exclusive codes (shared OTHER/null -> v1). No reason conversion.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "helpful": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              null,
+              "NOT_UNDERSTOOD",
+              "INCORRECT_DATA",
+              "MORE_DETAILS",
+              "MAP_UNHELPFUL",
+              "USEFUL",
+              "OTHER",
+              "EASY_TO_UNDERSTAND",
+              "GUIDANCE_USEFUL",
+              "MAP_HELPFUL",
+              "ENOUGH_DETAIL",
+              "HELPED_DECISION"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              null,
+              "NOT_UNDERSTOOD",
+              "INCORRECT_DATA",
+              "MORE_DETAILS",
+              "MAP_UNHELPFUL",
+              "USEFUL",
+              "OTHER",
+              "DID_NOT_UNDERSTAND",
+              "DATA_SEEMS_WRONG",
+              "WANTED_MORE_DETAIL",
+              "MAP_NOT_HELPFUL",
+              "GUIDANCE_NOT_USEFUL"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "taxonomy_version"
+        ],
+        "properties": {
+          "taxonomy_version": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              null,
+              "NOT_UNDERSTOOD",
+              "INCORRECT_DATA",
+              "MORE_DETAILS",
+              "MAP_UNHELPFUL",
+              "USEFUL",
+              "OTHER"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "taxonomy_version"
+        ],
+        "properties": {
+          "taxonomy_version": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "helpful": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reason_code": {
+                  "enum": [
+                    null,
+                    "EASY_TO_UNDERSTAND",
+                    "GUIDANCE_USEFUL",
+                    "MAP_HELPFUL",
+                    "ENOUGH_DETAIL",
+                    "HELPED_DECISION",
+                    "OTHER"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "reason_code": {
+                  "enum": [
+                    null,
+                    "DID_NOT_UNDERSTAND",
+                    "DATA_SEEMS_WRONG",
+                    "WANTED_MORE_DETAIL",
+                    "MAP_NOT_HELPFUL",
+                    "GUIDANCE_NOT_USEFUL",
+                    "OTHER"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

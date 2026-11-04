@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 type Props = { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean;
-  hint?: string; expanded?: boolean };
-export default function ActionButton({ label, onPress, disabled = false, secondary = false, hint, expanded }: Props) {
+  hint?: string; expanded?: boolean; selected?: boolean };
+export default function ActionButton({ label, onPress, disabled = false, secondary = false, hint, expanded, selected }: Props) {
   return <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button"
-    accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled, ...(expanded === undefined ? {} : { expanded }) }}
+    accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled, ...(expanded === undefined ? {} : { expanded }), ...(selected === undefined ? {} : { selected }) }}
     style={({ pressed }) => [styles.button, secondary && styles.secondary, (pressed || disabled) && styles.dimmed]}>
     <Text style={[styles.label, secondary && styles.secondaryLabel]}>{label}</Text>
   </Pressable>;

@@ -13,29 +13,31 @@ from starlette.concurrency import run_in_threadpool
 from location_query.service import assess_location
 from risk_http.application import HTTP_STATUS
 from risk_http.mobile_projection import project_mobile
+from alpha_api.feedback import normalize_comment, valid_reason, infer_taxonomy
 
 LOG = logging.getLogger('alpha')
 LOG.setLevel(logging.INFO)
 if not LOG.handlers:
     LOG.addHandler(logging.StreamHandler())
 LOG.propagate = False
-REASONS = {'NOT_UNDERSTOOD', 'INCORRECT_DATA', 'MORE_DETAILS', 'MAP_UNHELPFUL', 'USEFUL', 'OTHER'}
 STATUSES = set(HTTP_STATUS)
 
 
 def validate_feedback(value):
     fields = {'helpful', 'reason_code', 'app_version', 'platform', 'assessment_status'}
-    # Reason codes satisfy optional explanation without collecting free-text PII.
-    if not isinstance(value, dict) or set(value) != fields:
+    if not isinstance(value, dict) or not fields <= set(value) or set(value) - fields - {'comment', 'taxonomy_version'}:
         raise ValueError('INVALID_FEEDBACK')
-    if type(value['helpful']) is not bool or value['reason_code'] not in REASONS | {None}:
+    if 'taxonomy_version' in value and value['taxonomy_version'] is None:
+        raise ValueError('INVALID_FEEDBACK')
+    if not valid_reason(value['helpful'], value['reason_code'], value.get('taxonomy_version')):
         raise ValueError('INVALID_FEEDBACK')
     if value['platform'] not in {'android', 'ios'} or value['assessment_status'] not in STATUSES:
         raise ValueError('INVALID_FEEDBACK')
     version = value['app_version']
     if not isinstance(version, str) or not 1 <= len(version) <= 32 or any(c not in '0123456789.-' for c in version):
         raise ValueError('INVALID_FEEDBACK')
-    return value
+    return value | {'comment': normalize_comment(value.get('comment')),
+                    'taxonomy_version': value.get('taxonomy_version', infer_taxonomy(value['reason_code']))}
 
 
 def create_app(reader=None, feedback=None):

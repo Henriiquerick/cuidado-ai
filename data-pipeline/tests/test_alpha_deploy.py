@@ -10,10 +10,32 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
 import build_runtime
 from provision_runtime_credentials import existing_secret
-from verify_private_deploy import log_entries
+from verify_private_deploy import log_entries, verify_audit_execution
+import copy
 
 
 class AlphaDeployTests(unittest.TestCase):
+    def test_audit_requires_exact_execution_and_immutable_result_even_without_stdout(self):
+        expected = {'steps': [{'name': 'docker', 'args': ['synthetic', str(i)]} for i in range(3)],
+                    'images': ['registry/synthetic:source-fixed']}
+        build = {'status': 'SUCCESS', 'steps': [step | {'status': 'SUCCESS', 'exitCode': 0} for step in expected['steps']],
+                 'results': {'images': [{'name': expected['images'][0], 'digest': 'sha256:' + 'a' * 64}]}}
+        self.assertTrue(verify_audit_execution(build, expected))
+        escaped = copy.deepcopy(expected)
+        escaped['steps'][0]['args'] = ['printf %s "$$@"']
+        expanded = copy.deepcopy(build)
+        expanded['steps'][0]['args'] = ['printf %s "$@"']
+        self.assertTrue(verify_audit_execution(expanded, escaped))
+        for key, value in [('args', ['different']), ('status', 'FAILURE'), ('exitCode', 1)]:
+            changed = copy.deepcopy(build)
+            changed['steps'][2][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                verify_audit_execution(changed, expected)
+        changed = copy.deepcopy(build)
+        changed['results']['images'][0]['digest'] = 'latest'
+        with self.assertRaises(ValueError):
+            verify_audit_execution(changed, expected)
+
     def test_empty_log_page_with_token_is_not_treated_as_absence(self):
         class FakeCloud:
             calls = 0

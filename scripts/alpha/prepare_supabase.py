@@ -25,6 +25,8 @@ MIGRATIONS = (
     '20261021000200_risk_snapshot_lifecycle.sql',
     '20261022000100_location_risk_query.sql',
     '20261023000100_product_feedback.sql',
+    '20261031000100_feedback_comment.sql',
+    '20261103000100_feedback_reason_taxonomy.sql',
 )
 
 
@@ -50,16 +52,22 @@ without explicitly reconciling history. Existing unmanaged schemas fail closed.
         exists = conn.execute("SELECT to_regclass('alpha_operations.migration_history')").fetchone()[0]
         if exists:
             history = dict(conn.execute('SELECT name, sha256 FROM alpha_operations.migration_history').fetchall())
-            if history != expected:
+            prefix = dict(list(expected.items())[:len(history)])
+            if history != prefix:
                 raise ValueError('MIGRATION_HISTORY_MISMATCH')
-            return {'status': 'already_applied', 'sha256': expected}
-        schemas = conn.execute("SELECT nspname FROM pg_namespace WHERE nspname IN ('risk_private', 'risk_query', 'feedback_private', 'alpha_operations')").fetchall()
-        if schemas:
-            raise ValueError('UNMANAGED_ALPHA_SCHEMA')
-        conn.execute('CREATE SCHEMA alpha_operations; REVOKE ALL ON SCHEMA alpha_operations FROM PUBLIC')
-        conn.execute('CREATE TABLE alpha_operations.migration_history (name text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())')
-        conn.execute('REVOKE ALL ON alpha_operations.migration_history FROM PUBLIC; ALTER TABLE alpha_operations.migration_history ENABLE ROW LEVEL SECURITY')
+            if history == expected:
+                return {'status': 'already_applied', 'sha256': expected}
+        else:
+            history = {}
+            schemas = conn.execute("SELECT nspname FROM pg_namespace WHERE nspname IN ('risk_private', 'risk_query', 'feedback_private', 'alpha_operations')").fetchall()
+            if schemas:
+                raise ValueError('UNMANAGED_ALPHA_SCHEMA')
+            conn.execute('CREATE SCHEMA alpha_operations; REVOKE ALL ON SCHEMA alpha_operations FROM PUBLIC')
+            conn.execute('CREATE TABLE alpha_operations.migration_history (name text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())')
+            conn.execute('REVOKE ALL ON alpha_operations.migration_history FROM PUBLIC; ALTER TABLE alpha_operations.migration_history ENABLE ROW LEVEL SECURITY')
         for name, raw in files:
+            if name in history:
+                continue
             conn.execute(raw.decode('utf-8'))
             conn.execute('INSERT INTO alpha_operations.migration_history(name, sha256) VALUES (%s,%s)', (name, expected[name]))
     return {'status': 'applied', 'sha256': expected}

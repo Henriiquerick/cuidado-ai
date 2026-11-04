@@ -4,12 +4,14 @@ from pathlib import Path
 import sys
 import unittest
 import uuid
+from unittest.mock import patch
 
 import psycopg
 from psycopg import sql
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
 from prepare_supabase import apply_migrations
+import prepare_supabase
 
 
 @unittest.skipUnless(os.environ.get('RISK_TEST_ADMIN_DSN'), 'Requires local PostgreSQL test admin')
@@ -46,3 +48,15 @@ class AlphaBootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'UNMANAGED_ALPHA_SCHEMA'):
             apply_migrations(self.conn)
         self.assertIsNone(self.conn.execute("SELECT to_regclass('alpha_operations.migration_history')").fetchone()[0])
+
+    def test_additive_comment_migration_preserves_existing_feedback(self):
+        self.conn.execute('SELECT 1')
+        comment_index = prepare_supabase.MIGRATIONS.index('20261031000100_feedback_comment.sql')
+        with patch.object(prepare_supabase, 'MIGRATIONS', prepare_supabase.MIGRATIONS[:comment_index]):
+            apply_migrations(self.conn)
+        self.conn.execute("INSERT INTO feedback_private.product_feedback(helpful, app_version, platform, assessment_status) VALUES (true, '0.0.0', 'android', 'ASSESSMENT_PARTIAL')")
+        before = self.conn.execute('SELECT feedback_id, created_at, helpful FROM feedback_private.product_feedback').fetchall()
+        self.assertEqual(apply_migrations(self.conn)['status'], 'applied')
+        self.assertEqual(self.conn.execute('SELECT feedback_id, created_at, helpful FROM feedback_private.product_feedback').fetchall(), before)
+        self.assertIsNone(self.conn.execute('SELECT comment FROM feedback_private.product_feedback').fetchone()[0])
+        self.assertEqual(apply_migrations(self.conn)['status'], 'already_applied')

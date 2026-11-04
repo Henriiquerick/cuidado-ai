@@ -7,6 +7,16 @@ import { test } from 'node:test';
 
 const fixtureKey = 'synthetic-native-maps-test-value';
 const require = createRequire(import.meta.url);
+
+test('preview is an internal standalone APK with its own environment', () => {
+  const profile = JSON.parse(readFileSync('eas.json', 'utf8')).build.preview;
+  assert.equal(Object.hasOwn(profile, 'developmentClient'), false);
+  assert.equal(profile.distribution, 'internal');
+  assert.equal(profile.environment, 'preview');
+  assert.equal(profile.android.buildType, 'apk');
+  assert.equal(profile.env.EXPO_PUBLIC_APP_ENV, 'preview');
+  assert.deepEqual(Object.keys(profile.env), ['EXPO_PUBLIC_APP_ENV']);
+});
 function expoConfig(type: 'public' | 'introspect', key: string) {
   return spawnSync(process.execPath, ['node_modules/expo/bin/cli', 'config', '--type', type, '--json'], {
     encoding: 'utf8', maxBuffer: 5 * 1024 * 1024,

@@ -1,7 +1,6 @@
 {
   "build": {
     "preview": {
-      "developmentClient": false,
       "distribution": "internal",
       "environment": "preview",
       "env": { "EXPO_PUBLIC_APP_ENV": "preview" },

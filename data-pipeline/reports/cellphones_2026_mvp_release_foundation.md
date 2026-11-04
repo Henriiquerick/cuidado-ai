@@ -1,5 +1,22 @@
 # Sprint 2.6 — MVP Release Foundation (em andamento)
 
+## Abertura Alpha autorizada — 31/10/2026
+
+Backend com comentário validado privadamente e reaberto. Único build adicional
+concluído, conta temporária removida e snapshot preservado. Preview atualizado
+auditado e instalado; primeiro Preview obsoleto não utilizado. Teste físico pendente.
+[Validação atual](cellphones_2026_alpha_preview_validation.md).
+Nenhum tester incluído; fases privadas abaixo são históricas.
+
+## Ativação humana aprovada — 30/10/2026
+
+Snapshot autorizado ativado pelo lifecycle existente após reconciliação atômica.
+Exatamente um ativo, 1.475 células e soma sample_size 87.493, sem mudança de
+conteúdo. Health/ready/POST autenticados retornam 200; índices e reasons iguais
+ao baseline local. IAM privado e configurações preservados; anônimo 403.
+[Evidências de ativação](cellphones_2026_alpha_activation.md).
+Esta etapa está encerrada para revisão antes de publicação ou Preview APK.
+
 ## Deploy privado — 30/10/2026
 
 Build único auditado e deploy IAM concluídos em us-east4. Health 200; readiness

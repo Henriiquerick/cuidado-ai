@@ -151,6 +151,42 @@ class PostgreSQLTests(unittest.TestCase):
     def second_bundle(self):
         return artifact(self.directory.name, sequence=2)
 
+    def test_alpha_guarded_activation_changes_only_active_state(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
+        from activate_approved_snapshot import activate_guarded
+        load_snapshot(self.connection, self.bundle)
+        result = activate_guarded(self.connection, self.bundle)
+        self.assertEqual(result['before']['active_snapshots'], 0)
+        self.assertEqual(result['post_commit']['active_snapshots'], 1)
+        self.assertEqual(result['post_commit']['cells'], 3)
+        self.assertEqual(result['only_changed_field'], 'is_active')
+        with self.assertRaisesRegex(ValueError, 'UNEXPECTED_SNAPSHOT_STATE'):
+            activate_guarded(self.connection, self.bundle)
+
+    def test_alpha_activation_refuses_content_mismatch(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
+        from activate_approved_snapshot import activate_guarded
+        load_snapshot(self.connection, self.bundle)
+        different = replace(self.bundle, content_sha256='f' * 64)
+        with self.assertRaises(ValueError):
+            activate_guarded(self.connection, different)
+        self.assertEqual(self.connection.execute('SELECT count(*) FROM risk_private.risk_snapshots WHERE is_active').fetchone()[0], 0)
+
+    def test_alpha_activation_rolls_back_if_post_check_fails(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
+        import activate_approved_snapshot as activation
+        load_snapshot(self.connection, self.bundle)
+        original = activation.inspect
+        def fail_after(cursor, bundle, *, active):
+            if active:
+                raise ValueError('Artificial post-check failure')
+            return original(cursor, bundle, active=active)
+        with patch.object(activation, 'inspect', side_effect=fail_after):
+            with self.assertRaisesRegex(ValueError, 'Artificial'):
+                activation.activate_guarded(self.connection, self.bundle)
+        self.assertEqual(self.connection.execute('SELECT count(*) FROM risk_private.risk_snapshots WHERE is_active').fetchone()[0], 0)
+        self.assertEqual(self.connection.execute('SELECT count(*) FROM risk_private.risk_cell_assessments').fetchone()[0], 3)
+
     def test_float_transport_precision_preserves_indices(self):
         rows = deepcopy(list(self.bundle.rows))
         row = next(row for row in rows if row['overall_index'] is not None)

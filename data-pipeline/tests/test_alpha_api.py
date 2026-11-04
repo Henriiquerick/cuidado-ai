@@ -42,8 +42,31 @@ class AlphaTests(TestCase):
         for helpful in [True, False]:
             value['helpful'] = helpful
             self.assertEqual(self.client.post('/v1/feedback', json=value).status_code, 201)
-        for extra in [{'latitude': 0}, {'comment': 'x' * 500}, {'reason_code': []}, {'helpful': 1}]:
+        for extra in [{'latitude': 0}, {'comment': 'x' * 501}, {'reason_code': []}, {'helpful': 1}]:
             self.assertEqual(self.client.post('/v1/feedback', json=value | extra).status_code, 400)
         self.assertEqual(self.client.post('/v1/feedback', content='x' * 2049).status_code, 413)
         self.writer.submit.side_effect = RuntimeError('secret')
         self.assertEqual(self.client.post('/v1/feedback', json=value).status_code, 503)
+
+    def test_optional_comment_normalization_rejection_and_log_privacy(self):
+        value = {'helpful': True, 'reason_code': 'GUIDANCE_USEFUL', 'platform': 'android',
+                 'app_version': '1.0.0', 'assessment_status': 'ASSESSMENT_AVAILABLE'}
+        for comment, expected in [(None, None), ('  \n ', None), ('  Mais detalhes no mapa.  ', 'Mais detalhes no mapa.'), ('á' * 500, 'á' * 500)]:
+            with self.assertLogs('alpha', level='INFO') as logs:
+                response = self.client.post('/v1/feedback', json=value | {'comment': comment})
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(self.writer.submit.call_args.args[0]['comment'], expected)
+            if expected:
+                self.assertNotIn(expected, str(logs.output))
+        for comment in ['x' * 501, '<b>texto</b>', '&lt;script&gt;', 'pessoa@example.invalid',
+                        '+55 (11) 99999-9999', '-23.559, -46.615', '88a8100c01fffff',
+                        '12345678-1234-1234-1234-123456789abc', 'Nome: Pessoa Teste',
+                        'João da Silva', 'texto\u200boculto', True, 123, [], {}]:
+            with self.subTest(comment_type=type(comment).__name__):
+                before = self.writer.submit.call_count
+                with self.assertLogs('alpha', level='INFO') as logs:
+                    response = self.client.post('/v1/feedback', json=value | {'comment': comment})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(self.writer.submit.call_count, before)
+                self.assertEqual(set(response.json()['error']), {'code'})
+                self.assertNotIn('comment', str(logs.output))

@@ -4,6 +4,7 @@ import type { Scope } from '@/risk/contract';
 import { dateLabel, indexLabel } from '@/risk/presentation';
 import { COMPARISON_NOTICE, HISTORICAL_NOTICE, INSUFFICIENT, presentScope, SUPPORTED_COPY } from '@/experience/presentation-policy-v0.1';
 import ActionButton from './action-button';
+import GuidancePanel from './guidance-panel';
 
 function Category({ title, scope }: { title: string; scope: Scope | null }) {
   const presentation = presentScope(scope);
@@ -23,6 +24,10 @@ export default function RiskPanel({ state, details, onToggleDetails }: {
   const assessment = 'assessment' in state ? state.assessment : null;
   const observed = assessment?.status === 'ASSESSMENT_AVAILABLE' || assessment?.status === 'ASSESSMENT_PARTIAL';
   const overall = presentScope(assessment?.overall ?? null);
+  const guidanceScope = (scope: Scope | null) => {
+    const presentation = presentScope(scope);
+    return { band: presentation.band?.code ?? null, available: presentation.available, confidence: scope?.confidence ?? null };
+  };
   return <View style={styles.panel}>
     <Text style={styles.eyebrow}>NESTA REGIÃO</Text>
     <View accessibilityLiveRegion="polite">
@@ -46,6 +51,7 @@ export default function RiskPanel({ state, details, onToggleDetails }: {
           <Text style={styles.body}>{overall.description}</Text>
         </View>
         {overall.available && <Text style={styles.support}>{SUPPORTED_COPY}</Text>}
+        <GuidancePanel input={{ overall: guidanceScope(assessment.overall), theft: guidanceScope(assessment.theft), robbery: guidanceScope(assessment.robbery) }} />
         <View style={styles.categories}>
           <Category title="Furtos" scope={assessment.theft} />
           <Category title="Roubos" scope={assessment.robbery} />
@@ -59,16 +65,22 @@ export default function RiskPanel({ state, details, onToggleDetails }: {
       <ActionButton secondary label={details ? 'Ocultar detalhes' : 'Ver detalhes'} expanded={details}
         hint="Mostra índices relativos, suporte dos dados e período analisado" onPress={onToggleDetails} />
       {details && <View style={styles.details}>
-        <Text style={styles.categoryTitle}>Entenda esta leitura</Text>
+        <Text accessibilityRole="header" style={styles.categoryTitle}>Leitura simples</Text>
         <Text style={styles.body}>{HISTORICAL_NOTICE}</Text>
+        <Text accessibilityRole="header" style={styles.categoryTitle}>Dados históricos</Text>
+        <Text style={styles.small}>Registros públicos agregados de celulares da SSP-SP, no período indicado nesta consulta.</Text>
         {([['Geral', assessment.overall], ['Furtos', assessment.theft], ['Roubos', assessment.robbery]] as const).map(([name, scope]) =>
           <View key={name} style={styles.detailRow}>
             <Text style={styles.detailLabel}>{name}</Text>
             <Text style={styles.body}>{scope?.index != null ? `Índice histórico: ${indexLabel(scope)}` : 'Dados insuficientes nesta categoria'}</Text>
             <Text style={styles.small}>Suporte dos dados: {presentScope(scope).available ? SUPPORTED_COPY : INSUFFICIENT.description}</Text>
           </View>)}
-        <Text style={styles.small}>{COMPARISON_NOTICE}</Text>
+        <Text accessibilityRole="header" style={styles.categoryTitle}>Limitações</Text>
         <Text style={styles.small}>Os registros podem ser incompletos e não descrevem as condições neste momento.</Text>
+        <Text style={styles.small}>Dados insuficientes não significam ausência de ocorrências.</Text>
+        <Text accessibilityRole="header" style={styles.categoryTitle}>Metodologia resumida</Text>
+        <Text style={styles.small}>As faixas resumem a concentração histórica relativa entre áreas com dados suficientes. As orientações são selecionadas a partir dessas faixas e da disponibilidade de cada categoria; não alteram os índices.</Text>
+        <Text style={styles.small}>{COMPARISON_NOTICE}</Text>
       </View>}
     </>}
     <Text style={styles.notice}>{HISTORICAL_NOTICE}</Text>

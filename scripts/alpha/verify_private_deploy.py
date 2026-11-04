@@ -1,7 +1,27 @@
 """Read back deployment, privacy and IAM evidence without recording secrets/IPs."""
 import json
+import re
 from cloud_common import Cloud, gcloud, record, LOCAL, PROJECT, REGION, RUNTIME, NUMBER, secret_url
 from build_runtime import BUILD_ACCOUNT
+
+
+def verify_audit_execution(build, expected):
+    """Verify the actual image-audit execution, independently of stdout delivery."""
+    steps = build.get('steps', [])
+    if build.get('status') != 'SUCCESS' or len(steps) != 3 or len(expected['steps']) != 3:
+        raise ValueError('IMAGE_AUDIT_BUILD_NOT_SUCCESSFUL')
+    for actual, reviewed in zip(steps, expected['steps']):
+        # Cloud Build resolves its literal-dollar escape before recording args.
+        resolved_args = [value.replace('$$', '$') for value in reviewed.get('args', [])]
+        if (actual.get('status') != 'SUCCESS' or actual.get('exitCode', 0) != 0
+            or actual.get('args') != resolved_args
+            or any(actual.get(key) != reviewed.get(key) for key in ('name', 'entrypoint'))):
+            raise ValueError('IMAGE_AUDIT_EXECUTION_MISMATCH')
+    images = build.get('results', {}).get('images', [])
+    if (len(images) != 1 or [images[0]['name']] != expected['images']
+        or not re.fullmatch(r'sha256:[0-9a-f]{64}', images[0].get('digest', ''))):
+        raise ValueError('IMAGE_AUDIT_RESULT_MISMATCH')
+    return True
 
 
 def log_entries(cloud, query):
@@ -84,12 +104,15 @@ def main():
     build_entries = log_entries(cloud, 'resource.type="build" AND resource.labels.build_id="' + deploy['build_id']
                                 + '" AND timestamp>="' + build['startTime'] + '"')
     audit_pass = any('"image_audit": "PASS"' in e.get('textPayload', '') or e.get('jsonPayload', {}).get('image_audit') == 'PASS' for e in build_entries)
-    if not audit_pass:
-        raise ValueError('IMAGE_AUDIT_LOG_NOT_VISIBLE')
+    remote_build = gcloud(['builds', 'describe', deploy['build_id'], '--region=' + REGION, '--project=' + PROJECT])
+    expected_build = json.loads((LOCAL / 'cloud-build.json').read_text())
+    verify_audit_execution(remote_build, expected_build)
     enabled = gcloud(['services', 'list', '--enabled', '--project=' + PROJECT])
     relevant = {'run.googleapis.com', 'artifactregistry.googleapis.com', 'secretmanager.googleapis.com',
                 'iam.googleapis.com', 'cloudbuild.googleapis.com', 'cloudresourcemanager.googleapis.com'}
     evidence = {'image_size_bytes': image_size, 'image_audit': 'PASS', 'temporary_build_account_and_grants_removed': True,
+                'image_audit_execution_verified': True, 'image_audit_stdout_visible': audit_pass,
+                'warnings': [] if audit_pass else ['BUILD_STDOUT_NOT_RETRIEVED; exact reviewed audit command completed successfully'],
                 'runtime_project_level_grants': [], 'secret_metadata': secret_policies,
                 'retained_automatic_request_logs': len(automatic), 'sinks': sink_summary,
                 'project_has_ancestor': False, 'sanitized_smoke_logs': [s for s in samples if s['request_id'] in expected],

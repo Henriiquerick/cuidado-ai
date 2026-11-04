@@ -18,7 +18,7 @@ export const BANDS = [
 export type Band = typeof BANDS[number];
 export const INSUFFICIENT = {
   label: 'Dados insuficientes', symbol: '—', color: '#52616B', background: '#EEF1F2',
-  description: 'Ainda faltam informações históricas suficientes ou regulares nesta categoria.',
+  description: 'Não há registros históricos suficientes ou regulares para apresentar esta categoria com confiança.',
 } as const;
 export const SUPPORTED_COPY = 'Há informações históricas suficientes para esta leitura.';
 export const HISTORICAL_NOTICE = 'Concentração histórica relativa. Não estima se uma pessoa será vítima de crime.';

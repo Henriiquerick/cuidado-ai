@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import json
+from pathlib import Path
 import tarfile
 
 from cloud_common import ROOT, LOCAL, PROJECT, REGION, Cloud, gcloud, record
@@ -23,7 +24,16 @@ def context_files():
     return values
 
 
-def prepare():
+def prepare(output_directory=None):
+    def save(name, value):
+        if output_directory is None:
+            record(name, value)
+            return
+        directory = Path(output_directory).resolve()
+        if not directory.is_relative_to(LOCAL.resolve()):
+            raise ValueError('Build evidence must remain in the ignored Alpha directory')
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / name).write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
     values = context_files()
     hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in values.items()}
     identity = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
@@ -64,10 +74,10 @@ def prepare():
         ],
         'images': [tag],
     }
-    record('cloud-build.json', config)
+    save('cloud-build.json', config)
     evidence = {'source_sha256': identity, 'source_files': hashes, 'source_bytes': sum(map(len, values.values())),
                 'image_tag': tag, 'build_region': REGION, 'source_bucket': None, 'timeout_seconds': 600}
-    record('build-context-audit.json', evidence)
+    save('build-context-audit.json', evidence)
     return evidence
 
 

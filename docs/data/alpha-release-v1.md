@@ -1,4 +1,16 @@
-# Alpha Release v1 — preparação, não publicado
+# Alpha Release v1 — validação do Preview
+
+Estado atual em 31/10/2026: comentário validado na nova revisão privada e API
+reaberta após os testes. Snapshot e escala preservados. Novo Preview auditado,
+instalado e aberto no Redmi; teste standalone pelo usuário pendente. Sem testers.
+[Evidências atuais](../../data-pipeline/reports/cellphones_2026_alpha_preview_validation.md).
+As seções abaixo descrevem fases anteriores.
+
+Estado atualizado em 30/10/2026: snapshot ativado por aprovação humana explícita;
+smoke privado com health/ready/assessment 200 e igualdade exata com o baseline.
+Cloud Run continua privado e sem testers ou Preview APK.
+[Relatório de ativação](../../data-pipeline/reports/cellphones_2026_alpha_activation.md).
+Os registros de snapshot inativo abaixo são históricos.
 
 Atualização de 30/10/2026: backend **implantado privadamente por IAM**, com imagem
 auditada por digest, guardrails conferidos e smoke validado com snapshot inativo.
