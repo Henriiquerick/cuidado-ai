@@ -12,6 +12,7 @@ import type { Assessment } from '../src/risk/contract.ts';
 import type { Coordinates } from '../src/risk/client.ts';
 import { RiskClientError } from '../src/risk/client.ts';
 import { locateDevice } from '../src/risk/device-location.ts';
+import { layout } from '../src/design/tokens.ts';
 
 function fixture(): Assessment {
   return { contract_version: '1.0.0', status: 'ASSESSMENT_PARTIAL', reference: { start: '2026-01-01', end: '2026-08-31' },
@@ -129,10 +130,11 @@ test('policy is versioned, immutable, isolated from engine and not auto-fitted',
 test('native UI disables map GPS/tracking, exposes accessible controls, hides numbers behind details', () => {
   const map = readFileSync('src/components/region-map.tsx', 'utf8');
   for (const prop of ['showsUserLocation={false}', 'showsMyLocationButton={false}', 'followsUserLocation={false}']) assert.ok(map.includes(prop));
-  assert.ok(!map.includes('onUserLocationChange')); assert.ok(!map.includes('onRegionChangeComplete'));
+  assert.ok(!map.includes('onUserLocationChange'));
+  assert.ok(map.includes('onRegionChangeComplete')); // Viewport-only, tested in session.test.ts.
   const button = readFileSync('src/components/action-button.tsx', 'utf8');
   assert.ok(button.includes('accessibilityRole="button"')); assert.ok(button.includes('accessibilityState='));
-  assert.ok(button.includes('minHeight: 50'));
+  assert.ok(layout.touch >= 50);
   const panel = readFileSync('src/components/risk-panel.tsx', 'utf8');
   assert.ok(panel.includes('accessibilityLiveRegion="polite"'));
   assert.ok(panel.indexOf('{details &&') < panel.indexOf('Índice histórico:'));
@@ -140,6 +142,7 @@ test('native UI disables map GPS/tracking, exposes accessible controls, hides nu
   const screen = readFileSync('src/app/index.tsx', 'utf8');
   const all = [map, panel, screen, readFileSync('src/experience/map-model.ts', 'utf8')].join('\n');
   for (const forbidden of ['AsyncStorage', 'localStorage', 'console.log', 'console.warn', 'watchPositionAsync', 'startLocationUpdatesAsync']) assert.ok(!all.includes(forbidden));
-  assert.ok(screen.includes("next === 'background'"));
-  assert.ok(screen.includes('controller.cancel()'));
+  const provider = readFileSync('src/experience/session-provider.tsx', 'utf8');
+  assert.ok(provider.includes("next === 'background'"));
+  assert.ok(provider.includes('session.cancelPending()'));
 });

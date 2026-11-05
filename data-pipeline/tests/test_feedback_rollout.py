@@ -9,10 +9,23 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/alpha'))
 import publish_feedback_compatibility as rollout
 import preview_sprint27 as preview
+import preview_sprint28 as visual_preview
 from alpha_api.app import validate_feedback
 
 
 class FeedbackRolloutTests(unittest.TestCase):
+    def test_visual_preview_blocks_unapproved_and_repeat_builds(self):
+        with TemporaryDirectory() as temp, patch.object(visual_preview, 'RELEASE', Path(temp)):
+            with patch.object(visual_preview, 'load', return_value={}), patch.object(visual_preview, 'eas') as eas:
+                with self.assertRaisesRegex(ValueError, 'SPRINT28_BUILD_APPROVAL_REQUIRED'):
+                    visual_preview.submit()
+                eas.assert_not_called()
+            (Path(temp) / 'preview-build-attempt.json').write_text('{}')
+            with patch.object(visual_preview, 'load', return_value={'scope': 'SPRINT28_MOBILE_ONLY', 'authorized_builds': 1}), patch.object(visual_preview, 'eas') as eas:
+                with self.assertRaisesRegex(ValueError, 'PREVIEW_ALREADY_ATTEMPTED'):
+                    visual_preview.submit()
+                eas.assert_not_called()
+
     def test_preview_requires_human_legacy_success_and_blocks_repeat_submission(self):
         with TemporaryDirectory() as temp, patch.object(preview, 'RELEASE', Path(temp)):
             with patch.object(preview, 'load', return_value={'result': 'PENDING'}), patch.object(preview, 'eas') as eas:

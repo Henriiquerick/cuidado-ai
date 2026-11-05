@@ -1,10 +1,13 @@
 # Feedback Alpha v1
 
-## Compatibilidade da Sprint 2.7 — backend publicado, Preview aguardando teste legacy
+## Compatibilidade da Sprint 2.7 — backend publicado, teste legacy aprovado
 
 Atualização em 03/11/2026: migração compatível registrada/aplicada e backend
 `cuidado-ai-alpha-00003-xgp` publicado após autorização. Banco e HTTP validados com
-legacy/v2. Novo Preview ainda não gerado: parada para teste físico do APK antigo.
+legacy/v2. O usuário confirmou DEVICE, assessment e feedback no APK antigo.
+O novo Preview foi gerado, auditado e instalado. Em 04/11/2026, o usuário confirmou
+o teste standalone: motivos positivos/negativos, envio com/sem comentário fictício
+e confirmação de envio funcionaram. Distribuição externa aguarda revisão humana.
 Ver [evidências da publicação](../../data-pipeline/reports/cellphones_2026_sprint27_backend_release.md).
 
 O schema mantém compatibilidade temporária com a taxonomia v1 (legacy):

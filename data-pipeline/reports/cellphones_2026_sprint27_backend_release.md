@@ -1,10 +1,11 @@
-# Sprint 2.7 — backend compatível publicado; aguardando APK antigo
+# Sprint 2.7 — backend compatível publicado; APK antigo validado
 
-Estado em 03/11/2026, após smoke de 20:36–20:37 BRT: migração e backend publicados
-na ordem autorizada. **Parada obrigatória para teste físico do APK antigo.**
-Nenhum EAS Build iniciado, APK instalado/substituído ou tester externo incluído.
-Sem commit. O build EAS único está autorizado somente após confirmação humana
-de que o APK atualmente instalado funciona contra o backend novo.
+Migração e backend publicados na ordem autorizada. O usuário confirmou no APK
+antigo: **DEVICE, assessment e feedback funcionaram**. Após essa confirmação,
+o único Preview autorizado foi gerado, auditado e instalado no Redmi. O teste físico
+do novo APK foi confirmado pelo usuário em 04/11/2026, sem erro funcional relatado.
+Nenhum tester externo incluído; sem commit. Parado para revisão humana.
+Ver [validação do Preview](cellphones_2026_sprint27_preview_validation.md).
 
 ## Migração e preservação
 

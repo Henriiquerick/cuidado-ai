@@ -1,9 +1,15 @@
 # Sprint 2.7 — Alpha UX & Guidance
 
-Estado em 03/11/2026: implementação e testes concluídos; após autorização, migração
-compatível e backend publicados. Novo Preview aguarda a confirmação do teste físico
-do APK antigo. Nenhum EAS Build iniciado, APK substituído ou tester incluído. Sem
-commit. Evidências atuais no [relatório de publicação](cellphones_2026_sprint27_backend_release.md).
+O Preview foi instalado no Redmi em 04/11/2026 às 09:16 BRT, com hash conferido e
+abertura confirmada. O usuário concluiu a validação física standalone sem erro
+funcional relatado, incluindo dados insuficientes e feedback Sim/Não.
+
+Estado em 04/11/2026: implementação, testes, migração compatível e backend concluídos.
+O usuário confirmou DEVICE, assessment e feedback no APK antigo. O único Preview
+autorizado foi gerado, auditado e instalado; teste físico concluído. Aguardando
+revisão humana antes de qualquer distribuição externa.
+Sem testers externos ou commit. Evidências no [relatório de publicação](cellphones_2026_sprint27_backend_release.md)
+e na [validação do Preview](cellphones_2026_sprint27_preview_validation.md).
 
 As seções de preparação abaixo registram as decisões antes da publicação; seus
 limites de autorização foram atendidos pela aprovação posterior do usuário.

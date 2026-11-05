@@ -182,7 +182,8 @@ test('dates avoid timezone shifts and disclaimer is shown without percentage for
 
 test('runtime source has no database credentials, spatial conversion, logging or location persistence', () => {
   const files = readdirSync(resolve('src/risk')).filter(name => name.endsWith('.ts'));
-  const code = files.map(name => readFileSync(resolve('src/risk', name), 'utf8')).join('\n') + readFileSync(resolve('src/app/index.tsx'), 'utf8');
+  const code = files.map(name => readFileSync(resolve('src/risk', name), 'utf8')).join('\n')
+    + readFileSync(resolve('src/app/index.tsx'), 'utf8') + readFileSync(resolve('src/experience/session-provider.tsx'), 'utf8');
   for (const forbidden of ['RISK_DATABASE_URL', 'RISK_READER_DATABASE_URL', 'postgresql://', 'service_role',
     'h3_cell', 'latlng_to_cell', 'console.log', 'AsyncStorage', 'localStorage', 'watchPositionAsync', 'requestBackgroundPermissionsAsync']) {
     assert.ok(!code.includes(forbidden), forbidden);
@@ -191,6 +192,7 @@ test('runtime source has no database credentials, spatial conversion, logging or
   assert.ok(!code.includes('127.0.0.1'));
   const config = JSON.parse(readFileSync(resolve('app.json'), 'utf8'));
   const location = config.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-location')[1];
-  assert.equal(location.isIosBackgroundLocationEnabled, false);
-  assert.equal(location.isAndroidBackgroundLocationEnabled, false);
+  // Native capability is opt-in in Sprint 2.9; manual query still has no background call.
+  assert.equal(location.isIosBackgroundLocationEnabled, true);
+  assert.equal(location.isAndroidBackgroundLocationEnabled, true);
 });

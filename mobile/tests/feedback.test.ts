@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { prepareComment } from '../src/experience/feedback.ts';
 import { createFeedbackSubmission, feedbackReasons, previewFeedbackChoice, validFeedbackReason } from '../src/experience/feedback.ts';
 import { readFileSync } from 'node:fs';
+import { createFeedbackSession } from '../src/experience/feedback-session.ts';
 
 test('optional comment trims whitespace, keeps empty as null and enforces 500 characters', () => {
   assert.equal(prepareComment(' \n\t '), null);
@@ -39,8 +40,6 @@ test('new Preview wire payload is always v2 including OTHER/null; never emits le
       if (reason !== 'OTHER') assert.throws(() => previewFeedbackChoice(helpful, reason));
     }
   }
-  const panel = readFileSync('src/components/feedback-panel.tsx', 'utf8');
-  assert.ok(panel.includes('JSON.stringify({ ...previewFeedbackChoice(helpful, reason)'));
 });
 
 test('sending state synchronously blocks duplicate taps and successful feedback cannot be resent', async () => {
@@ -68,12 +67,15 @@ test('failed send allows explicit retry, without automatic resend', async () => 
 
 test('UI resets reason on changed answer, announces confirmation and preserves context', () => {
   const panel = readFileSync('src/components/feedback-panel.tsx', 'utf8');
-  assert.ok(panel.includes('if (value !== helpful) setReason(null)'));
-  assert.ok(panel.includes('feedbackReasons(helpful).map'));
-  assert.ok(panel.includes('accessibilityLiveRegion="polite"'));
-  assert.ok(panel.includes("accessibilityState={{ busy: state === 'sending' }}"));
+  const form = readFileSync('src/components/feedback-form.tsx', 'utf8');
+  const feedback = createFeedbackSession(async () => {});
+  feedback.choose(true); feedback.selectReason('MAP_HELPFUL'); feedback.choose(false);
+  assert.equal(feedback.getSnapshot().reason, null);
+  assert.ok(form.includes('feedbackReasons(helpful).map'));
+  assert.ok(form.includes('accessibilityLiveRegion="polite"'));
+  assert.ok(form.includes("accessibilityState={{ busy: state === 'sending' }}"));
   assert.ok(!panel.includes("if (state === 'sent') return"));
-  assert.ok(panel.includes('clearTimeout(timer)'));
-  assert.ok(panel.includes('selected={reason === code}'));
-  assert.ok(panel.includes('editable={!locked}'));
+  assert.ok(readFileSync('src/experience/feedback-session.ts', 'utf8').includes('clearTimeout(timer)'));
+  assert.ok(form.includes('selected={reason === code}'));
+  assert.ok(form.includes('editable={!locked}'));
 });

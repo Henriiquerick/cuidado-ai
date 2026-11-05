@@ -1,32 +1,45 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { selectGuidance } from '@/experience/guidance-v1';
 import type { GuidanceInput } from '@/experience/guidance-v1';
+import { color, radius, space, type } from '@/design/tokens';
+import BrandIcon from './brand-icon';
+import { useState } from 'react';
+import ActionButton from './action-button';
 
 export default function GuidancePanel({ input }: { input: GuidanceInput }) {
   const guidance = selectGuidance(input);
+  const [expanded, setExpanded] = useState(false);
   return <View style={styles.section}>
-    <Text accessibilityRole="header" style={styles.heading}>O que isso significa?</Text>
-    <Text style={styles.body}>{guidance.explanation}</Text>
-    {guidance.limitation && <Text style={styles.body}>{guidance.limitation}</Text>}
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>Como se cuidar agora</Text>
-      {guidance.basis.map(text => <Text key={text} style={styles.body}>{text}</Text>)}
-      {guidance.recommendations.map((item, index) => <View key={item.code} style={styles.item} accessible
+      <View style={styles.headingRow}><View style={styles.icon}><BrandIcon name="compass" tint={color.onBrand} /></View>
+        <Text accessibilityRole="header" style={styles.heading}>Como se cuidar agora</Text></View>
+      {guidance.recommendations.slice(0, 2).map((item, index) => <View key={item.code} style={styles.item} accessible
         accessibilityLabel={`${item.title}. ${item.text}`}>
-        <Text style={styles.number} importantForAccessibility="no" accessibilityElementsHidden>{index + 1}</Text>
-        <View style={styles.content}><Text style={styles.title}>{item.title}</Text><Text style={styles.body}>{item.text}</Text></View>
+        <View style={styles.numberBadge} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden><Text style={styles.number}>{index + 1}</Text></View>
+        <View style={styles.content}><Text style={styles.title}>{item.title}</Text>{expanded && <Text style={styles.body}>{item.text}</Text>}</View>
       </View>)}
-      <Text style={styles.note}>{guidance.notice}</Text>
+      <ActionButton variant="tertiary" label={expanded ? 'Recolher explicação' : 'Entenda esta avaliação'} expanded={expanded} onPress={() => setExpanded(value => !value)} />
+      {expanded && <>
+        <Text accessibilityRole="header" style={styles.heading}>O que isso significa?</Text>
+        <Text style={styles.body}>{guidance.explanation}</Text>
+        {guidance.limitation && <Text style={styles.body}>{guidance.limitation}</Text>}
+        {guidance.basis.map(text => <Text key={text} style={styles.body}>{text}</Text>)}
+        {guidance.recommendations.slice(2).map(item => <View key={item.code}><Text style={styles.title}>{item.title}</Text><Text style={styles.body}>{item.text}</Text></View>)}
+        <Text style={styles.note}>{guidance.notice}</Text>
+      </>}
     </View>
   </View>;
 }
 const styles = StyleSheet.create({
-  section: { gap: 12, marginTop: 20 },
-  heading: { color: '#183B4E', fontSize: 20, lineHeight: 28, fontWeight: '600' },
-  body: { color: '#354B58', fontSize: 16, lineHeight: 25 },
-  card: { backgroundColor: '#F1F6F5', borderColor: '#D4E2DE', borderWidth: 1, borderRadius: 18, padding: 18, gap: 16, marginTop: 8 },
-  item: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  number: { color: '#315966', fontSize: 18, fontWeight: '700', lineHeight: 26 },
-  content: { flex: 1, gap: 5 }, title: { color: '#183B4E', fontSize: 17, lineHeight: 25, fontWeight: '600' },
-  note: { color: '#526773', fontSize: 14, lineHeight: 22 },
+  section: { gap: space.sm, marginTop: space.xl },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  heading: { ...type.h2, color: color.brand, flexShrink: 1 },
+  body: { ...type.body, color: color.textSecondary },
+  card: { backgroundColor: color.tealSoft, borderRadius: radius.lg, padding: space.lg, gap: space.lg, marginTop: space.xs },
+  icon: { padding: space.xs, backgroundColor: color.teal, borderRadius: radius.md },
+  item: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
+  numberBadge: { minWidth: space.xxl, minHeight: space.xxl, padding: space.xxs, backgroundColor: color.surface, borderRadius: radius.sm, alignItems: 'center' },
+  number: { ...type.h3, color: color.teal },
+  content: { flex: 1, gap: space.xxs }, title: { ...type.h3, color: color.brand },
+  note: { ...type.caption, color: color.textMuted },
 });
