@@ -11,6 +11,8 @@ function nativeFixture() {
   const os = { foreground:false, background:false, notifications:false, registered:false, services:true, allow:true, deny:'' };
   let handler: Record<string,unknown> | undefined;
   let options: Record<string,unknown> | undefined;
+  let channel: Record<string,unknown> | undefined;
+  const tasks = new Map<string,(event: {data?: {locations: unknown[]}; error?: unknown})=>Promise<void>>();
   const authUser = { id:'artificial-account', email_confirmed_at:'2026-01-01' };
   const stubs: Record<string,unknown> = {
     'react-native': { Platform:{OS:'android'} },
@@ -25,12 +27,12 @@ function nativeFixture() {
     'expo-notifications': { AndroidImportance:{DEFAULT:3},AndroidNotificationVisibility:{PRIVATE:0},
       setNotificationHandler:(value:Record<string,unknown>)=>{handler=value;},getPermissionsAsync:async()=>({granted:os.notifications}),
       requestPermissionsAsync:async()=>{calls.push('notifications');os.notifications=os.allow;return {granted:os.notifications};},
-      setNotificationChannelAsync:async()=>{},scheduleNotificationAsync:async()=>{calls.push('notify');},dismissAllNotificationsAsync:async()=>{},
+      setNotificationChannelAsync:async(_:string,value:Record<string,unknown>)=>{channel=value;},scheduleNotificationAsync:async()=>{calls.push('notify');},dismissAllNotificationsAsync:async()=>{},
     },
     'expo-secure-store': { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY:1,
       getItemAsync:async(key:string)=>stored.get(key)??null,setItemAsync:async(key:string,value:string)=>{stored.set(key,value);},deleteItemAsync:async(key:string)=>{stored.delete(key);},
     },
-    'expo-task-manager': { defineTask:()=>{calls.push('defineTask');} },
+    'expo-task-manager': { defineTask:(name:string,task:(event: {data?: {locations: unknown[]}; error?: unknown})=>Promise<void>)=>{tasks.set(name,task);calls.push('defineTask');} },
     '../account/supabase': {supabase:{ auth:{getUser:async()=>({data:{user:authUser},error:null}),getSession:async()=>({data:{session:{user:authUser}},error:null})},
       from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{age_range:'25-34'},error:null})})})})}},
   };
@@ -44,14 +46,28 @@ function nativeFixture() {
     new Function('module','exports','require',code)(module,module.exports,localRequire);return module.exports;
   };
   const runtime=load(path.resolve('src/alerts/runtime.ts')) as typeof import('../src/alerts/runtime');
-  return {runtime,os,calls,stored,get options(){return options;},get handler(){return handler;}};
+  return {runtime,os,calls,stored,tasks,get options(){return options;},get handler(){return handler;},get channel(){return channel;}};
 }
+
+test('SDK58 foreground notification behavior is explicit before activation; task registration is global and inert',async()=>{
+  const f=nativeFixture();
+  assert.equal(f.tasks.size,1);
+  const task=f.tasks.get(f.runtime.LOCATION_TASK);assert.ok(task);
+  assert.deepEqual(await (f.handler!.handleNotification as ()=>Promise<Record<string,boolean>>)(),
+    {shouldShowBanner:true,shouldShowList:true,shouldPlaySound:false,shouldSetBadge:false});
+  await task({});await task({data:{locations:[]}});await task({error:{message:'synthetic native error'}});
+  assert.deepEqual(f.calls,['defineTask']);
+  assert.equal(f.stored.size,0);assert.equal(f.os.registered,false);
+});
 test('native adapter does not request permissions at import; activation order and configured battery limits',async()=>{
   const old=process.env.EXPO_PUBLIC_APP_ENV;process.env.EXPO_PUBLIC_APP_ENV='preview';
   try {
     const f=nativeFixture();assert.deepEqual(f.calls,['defineTask']);assert.equal((await f.runtime.localPreferences()).monitoring_enabled,false);
     await f.runtime.enableMonitoring();assert.deepEqual(f.calls,['defineTask','notifications','foreground','background','start']);
     assert.equal(f.options?.distanceInterval,300);assert.equal(f.options?.timeInterval,60000);assert.equal(f.options?.accuracy,3);
+    assert.equal((f.options?.foregroundService as Record<string,unknown>).killServiceOnDestroy,true);
+    assert.equal(f.channel?.sound,null);assert.equal(f.channel?.enableVibrate,false);
+    assert.equal(f.channel?.lockscreenVisibility,0);
     assert.equal((await f.runtime.reconcileMonitoring()).preferences.monitoring_enabled,true);
     f.os.background=false;await f.runtime.reconcileMonitoring();assert.equal(f.os.registered,false);assert.equal((await f.runtime.localPreferences()).monitoring_enabled,false);
   } finally {if(old===undefined)delete process.env.EXPO_PUBLIC_APP_ENV;else process.env.EXPO_PUBLIC_APP_ENV=old;}

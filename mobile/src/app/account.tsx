@@ -57,7 +57,7 @@ export default function AccountScreen() {
         <Text style={styles.body}>Região aproximada: {state.profile?.cep_prefix ?? 'Não informada'}</Text>
         <ActionButton secondary label="Editar perfil" onPress={() => { setAge(state.profile?.age_range ?? ''); setPostal(state.profile?.cep_prefix ?? ''); setEditing(true); }} />
         <ActionButton secondary label="Alertas" onPress={() => router.push('/alerts')} />
-        <Link href="/privacy" style={styles.body}>Privacidade</Link>
+        <Link href="/privacy" style={styles.link}>Privacidade</Link>
         <ActionButton label="Voltar ao início" onPress={() => router.replace('/')} />
       </>}
       {state.user && <>

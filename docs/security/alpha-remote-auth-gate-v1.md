@@ -1,8 +1,17 @@
 # Sprint 2.9.1 — gate de Auth remoto
 
+Atualização Sprint 2.9.3: migration de enrollment aplicada remotamente e validada
+em catálogo/SQL. O hook foi habilitado no Dashboard por confirmação manual; GoTrue/SMTP/OAuth
+não estão aprovados. Ver [estado remoto atual](../../data-pipeline/reports/cellphones_2026_remote_auth_foundation.md).
+As seções abaixo preservam a revisão histórica da Sprint 2.9.1.
+
 Revisão local de 05/11/2026. **NO-GO para Auth externo** enquanto houver HIGH no
 decoder de URLs do bundle. Nenhum procedimento abaixo foi executado no Dashboard.
 Complementa e torna mais específico `alpha-auth-setup-review.md`.
+
+Atualização posterior: a [Sprint 2.9.2](../../data-pipeline/reports/cellphones_2026_sdk58_security_migration.md)
+removeu o decoder do export local SDK58 e implementou a candidata de enrollment.
+O conteúdo abaixo registra a revisão 2.9.1; configurações remotas continuam pendentes.
 
 ## SMTP: decisão proposta, não configurada
 

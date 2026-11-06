@@ -7,8 +7,12 @@ import ActionButton from './action-button';
 import GuidancePanel from './guidance-panel';
 import BrandIcon from './brand-icon';
 import ConcentrationMark from './concentration-mark';
-import { color, radius, semantic, shadow, space, type } from '@/design/tokens';
+import { color, layout, radius, semantic, shadow, space, type } from '@/design/tokens';
 import { periodLabel } from '@/design/period-label';
+import Disclosure from './disclosure';
+import { selectGuidance } from '@/experience/guidance-v1';
+import { queryCopy } from '@/design/query-copy';
+import { memo } from 'react';
 
 function Category({ title, scope }: { title: string; scope: Scope | null }) {
   const presentation = presentScope(scope);
@@ -24,7 +28,7 @@ function Category({ title, scope }: { title: string; scope: Scope | null }) {
   </View>;
 }
 
-export default function RiskPanel({ state, details, onToggleDetails }: {
+function RiskPanel({ state, details, onToggleDetails }: {
   state: QueryState; details: boolean; onToggleDetails: () => void;
 }) {
   const assessment = 'assessment' in state ? state.assessment : null;
@@ -35,49 +39,58 @@ export default function RiskPanel({ state, details, onToggleDetails }: {
     const presentation = presentScope(scope);
     return { band: presentation.band?.code ?? null, available: presentation.available, confidence: scope?.confidence ?? null };
   };
+  const input = { overall: guidanceScope(assessment?.overall ?? null), theft: guidanceScope(assessment?.theft ?? null), robbery: guidanceScope(assessment?.robbery ?? null) };
+  const guidance = selectGuidance(input);
   return <View style={styles.panel}>
-    <View accessibilityLiveRegion="polite">
+    <View>
       {state.kind === 'idle' && <View style={styles.empty}>
         <BrandIcon name="compass" size={32} tint={color.info} />
         <Text style={styles.title}>Veja como está esta região</Text>
         <Text style={styles.body}>Use sua localização para consultar os registros históricos de celulares desta área.</Text>
       </View>}
-      {state.kind === 'loading' && <View style={styles.loading}>
-        <ActivityIndicator color={color.brand} accessibilityLabel="Consulta em andamento" />
+      {state.kind === 'loading' && <View style={styles.loading} aria-busy accessibilityLiveRegion="polite" accessibilityState={{ busy: true }}>
+        <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><ActivityIndicator color={color.brand} /></View>
         <View style={styles.loadingText}><Text style={styles.categoryTitle}>Consultando sua região…</Text>
           <Text style={styles.small}>Buscando os registros históricos.</Text></View>
       </View>}
-      {!observed && 'message' in state && state.message !== '' && <View style={styles.empty}>
+      {!observed && 'message' in state && state.message !== '' && <View style={styles.empty} accessibilityLiveRegion="polite">
         <BrandIcon name="info" tint={color.textMuted} size={32} />
         <Text style={styles.categoryTitle}>{state.kind === 'error' ? 'Vamos tentar de novo?' : 'Ainda sem dados para esta leitura'}</Text>
-        <Text style={styles.body}>{state.message}</Text>
+        <Text style={styles.body}>{queryCopy(state.message)}</Text>
       </View>}
       {observed && assessment && <>
         <View style={[styles.hero, { backgroundColor: visual.surface, borderLeftColor: visual.ink }]}>
           <Text style={styles.eyebrow}>NESTA REGIÃO</Text>
           <View accessible accessibilityLabel={`Geral. ${overall.label}. ${overall.description}`} style={styles.heroContent}>
             <ConcentrationMark band={overall.band?.code ?? null} />
-            <Text style={[styles.heroTitle, { color: visual.ink }]}>{overall.label}</Text>
+            <Text style={[styles.heroTitle, { color: visual.ink }]}>{overall.band?.shortLabel ?? overall.label}</Text>
+            {overall.band && <Text style={styles.body}>Concentração histórica</Text>}
           </View>
           {assessment.reference.start && assessment.reference.end && <View style={styles.periodRow}>
             <BrandIcon name="calendar" size={18} tint={color.textSecondary} />
             <Text style={styles.small}>Registros históricos · {periodLabel(assessment.reference.start, assessment.reference.end)}</Text>
           </View>}
         </View>
-        <GuidancePanel input={{ overall: guidanceScope(assessment.overall), theft: guidanceScope(assessment.theft), robbery: guidanceScope(assessment.robbery) }} />
+        <GuidancePanel input={input} />
         <View style={styles.categories}>
           <Category title="Furtos" scope={assessment.theft} />
           <Category title="Roubos" scope={assessment.robbery} />
         </View>
       </>}
     </View>
-    {assessment?.reference.start && assessment.reference.end && <Text style={styles.period}>
+    {!observed && assessment?.reference.start && assessment.reference.end && <Text style={styles.period}>
       Dados históricos: {dateLabel(assessment.reference.start)} – {dateLabel(assessment.reference.end)}
     </Text>}
     {observed && assessment && <>
+      <Disclosure title="Entenda esta avaliação">
+        <Text style={styles.body}>{guidance.explanation}</Text>
+        {guidance.limitation && <Text style={styles.body}>{guidance.limitation}</Text>}
+        {guidance.basis.map(text => <Text key={text} style={styles.body}>{text}</Text>)}
+      </Disclosure>
       <ActionButton variant="tertiary" icon="info" label={details ? 'Ocultar detalhes' : 'Ver detalhes'} expanded={details}
         hint="Mostra índices relativos, suporte dos dados e período analisado" onPress={onToggleDetails} />
       {details && <View style={styles.details}>
+        {assessment.reference.start && assessment.reference.end && <Text style={styles.period}>Dados históricos: {dateLabel(assessment.reference.start)} – {dateLabel(assessment.reference.end)}</Text>}
         <Text accessibilityRole="header" style={styles.categoryTitle}>Leitura simples</Text>
         <Text style={styles.body}>{HISTORICAL_NOTICE}</Text>
         <Text accessibilityRole="header" style={styles.categoryTitle}>Dados históricos</Text>
@@ -99,6 +112,8 @@ export default function RiskPanel({ state, details, onToggleDetails }: {
     <View style={styles.notice}><BrandIcon name="info" size={18} tint={color.textMuted} /><Text style={styles.noticeText}>{HISTORICAL_NOTICE}</Text></View>
   </View>;
 }
+// Camera changes keep state/details/callback identities: don't rebuild the result tree.
+export default memo(RiskPanel);
 
 const styles = StyleSheet.create({
   panel: { gap: space.sm },
@@ -108,10 +123,10 @@ const styles = StyleSheet.create({
   hero: { ...shadow.card, borderRadius: radius.lg, padding: space.xl, gap: space.md, borderLeftWidth: space.xxs },
   heroContent: { gap: space.sm }, heroTitle: { ...type.display },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg },
-  category: { flexGrow: 1, flexBasis: 145, gap: space.xs, padding: space.md, borderWidth: 1,
+  category: { flexGrow: 1, flexBasis: layout.categoryMinWidth, minWidth: 0, gap: space.xs, padding: space.md, borderWidth: 1,
     borderColor: color.border, backgroundColor: color.surface, borderRadius: radius.lg },
   categoryHeader: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  categoryTitle: { ...type.h3, color: color.brand }, categoryLabel: { ...type.h2 },
+  categoryTitle: { ...type.h3, color: color.brand, flexShrink: 1 }, categoryLabel: { ...type.h2 },
   small: { ...type.caption, color: color.textSecondary, flexShrink: 1 },
   period: { ...type.caption, color: color.textMuted, marginTop: space.xs },
   periodRow: { flexDirection: 'row', gap: space.xs, alignItems: 'center' },
@@ -120,6 +135,6 @@ const styles = StyleSheet.create({
   detailLabel: { ...type.h3, color: color.brand },
   notice: { flexDirection: 'row', gap: space.xs, alignItems: 'flex-start' }, noticeText: { ...type.caption, color: color.textMuted, flex: 1 },
   empty: { backgroundColor: color.surfaceMuted, borderRadius: radius.lg, padding: space.xl, gap: space.sm },
-  loading: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.xl, backgroundColor: color.infoSoft, borderRadius: radius.lg },
+  loading: { minHeight: layout.statusMinHeight, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.xl, backgroundColor: color.infoSoft, borderRadius: radius.lg },
   loadingText: { flex: 1, gap: space.xxs },
 });

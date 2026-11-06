@@ -53,11 +53,11 @@ test('low overall is not safety; missing overall never becomes a low band', () =
   assert.deepEqual(empty.basis, []);
 });
 
-test('guidance component has headings, grouped spoken recommendations and scalable text', () => {
+test('guidance component has headings, visible spoken recommendations and scalable text', () => {
   const code = readFileSync('src/components/guidance-panel.tsx', 'utf8');
   assert.ok(code.includes('accessibilityRole="header"'));
-  assert.ok(code.includes('accessibilityLabel={`${item.title}. ${item.text}`}'));
-  assert.ok(code.includes('accessibilityElementsHidden'));
+  assert.ok(!code.includes('accessibilityLabel={`${item.title}. ${item.text}`}'), 'collapsed guidance must not announce hidden full text');
+  assert.ok(code.includes('quickGuidance[item.code].text'));
   assert.ok(!code.includes('allowFontScaling={false}'));
   const panel = readFileSync('src/components/risk-panel.tsx', 'utf8');
   assert.ok(panel.indexOf('<GuidancePanel') < panel.indexOf('<Category title='));

@@ -42,7 +42,7 @@ test('public Expo config exposes neither native credential nor plugin credential
   assert.ok(!result.stdout.includes('androidGoogleMapsApiKey'));
   const config = JSON.parse(result.stdout);
   assert.equal(config.android.package, 'com.cuidadoai.app');
-  assert.equal(config.sdkVersion, '57.0.0');
+  assert.equal(config.sdkVersion, '58.0.0');
 });
 
 test('Metro public config works without key but Android generation fails clearly', () => {
@@ -61,9 +61,9 @@ test('development profile produces APK with development client and no embedded c
   assert.equal(profile.android.credentialsSource, 'remote');
   assert.equal(profile.env, undefined);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  assert.match(pkg.dependencies.expo, /57\./);
-  assert.match(pkg.dependencies['expo-dev-client'], /57\./);
-  assert.equal(pkg.dependencies['react-native-maps'], '1.27.2');
+  assert.match(pkg.dependencies.expo, /58\./);
+  assert.match(pkg.dependencies['expo-dev-client'], /58\./);
+  assert.equal(pkg.dependencies['react-native-maps'], '1.29.11');
 });
 
 test('preflight rejects missing credential without revealing supplied values', () => {

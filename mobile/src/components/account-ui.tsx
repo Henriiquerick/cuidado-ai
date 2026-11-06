@@ -9,7 +9,8 @@ export const accountStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.canvas },
   content: { gap: space.md, padding: space.lg, paddingBottom: space.xxxl, maxWidth: layout.contentWidth, width: '100%', alignSelf: 'center' },
   heading: { ...type.h1, color: color.brand }, body: { ...type.body, color: color.textSecondary },
-  input: { ...type.body, minHeight: 50, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, padding: space.md, backgroundColor: color.surface, color: color.text },
+  link: { ...type.body, color: color.brand, minHeight: layout.touch, paddingVertical: space.md, textDecorationLine: 'underline' },
+  input: { ...type.body, minHeight: layout.touch, borderWidth: 1, borderColor: color.controlBorder, borderRadius: radius.md, padding: space.md, backgroundColor: color.surface, color: color.text },
 });
 export function AccountPage({ title, children }: { title: string; children: ReactNode }) {
   return <SafeAreaView style={accountStyles.screen}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={accountStyles.content}>

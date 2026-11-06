@@ -17,8 +17,8 @@ export default function FeedbackForm(props: FeedbackFormProps) {
   const { helpful, reason, comment, commentExpanded, state, invalid, confirmation } = props;
   const locked = state === 'sending' || state === 'sent';
   return <View style={styles.panel} accessibilityState={{ busy: state === 'sending' }} aria-busy={state === 'sending'}>
-    <View style={styles.headingRow}><BrandIcon name="feedback" tint={color.info} />
-      <Text accessibilityRole="header" style={styles.heading}>Esta informação foi útil?</Text></View>
+    {state !== 'sent' && <View style={styles.headingRow}><BrandIcon name="feedback" tint={color.info} />
+      <Text accessibilityRole="header" style={styles.heading}>Esta informação foi útil?</Text></View>}
     {state !== 'sent' && <>
       <Text style={styles.note}>Sua opinião ajuda o Cuidado Aí. Participar é opcional.</Text>
       <View style={styles.choices}>
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   input: { ...type.body, borderWidth: 1, borderColor: color.controlBorder, borderRadius: radius.md, padding: space.md,
     minHeight: layout.commentHeight, color: color.text, backgroundColor: color.surface, textAlignVertical: 'top' },
   counter: { ...type.caption, color: color.textMuted, alignSelf: 'flex-end' },
-  success: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: color.successSoft },
+  success: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, padding: space.sm, borderRadius: radius.md, backgroundColor: color.successSoft },
   successText: { ...type.body, color: color.success, flex: 1 },
   error: { ...type.caption, color: color.error, backgroundColor: color.errorSoft, padding: space.sm, borderRadius: radius.sm },
 });

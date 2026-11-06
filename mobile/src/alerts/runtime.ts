@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { supabase } from '../account/supabase';
@@ -41,8 +42,8 @@ Notifications.setNotificationHandler({ handleNotification: async () => ({
 }) });
 async function notificationChannel() {
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('historical-guidance', {
-    name: 'Orientações históricas', importance: Notifications.AndroidImportance.DEFAULT, sound: null,
-    enableVibrate: false, lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
+    name: 'Orientações históricas', importance: AndroidImportance.DEFAULT, sound: null,
+    enableVibrate: false, lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
   });
 }
 const monitor = createMonitor({

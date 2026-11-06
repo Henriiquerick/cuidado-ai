@@ -6,6 +6,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const native = require('react-native-web');
 const ts = require('typescript');
 const cache = new Map();
+let fixtures = {};
 const symbols = JSON.parse(readFileSync(path.join(path.dirname(require.resolve('expo-symbols')), 'android/symbols.json'), 'utf8'));
 function load(filename) {
   const file = [filename, `${filename}.tsx`, `${filename}.ts`].find(candidate => existsSync(candidate));
@@ -17,6 +18,10 @@ function load(filename) {
     jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,
   } }).outputText;
   const localRequire = id => {
+    if (id === '@/account/provider') return { useAccount: () => fixtures.account };
+    if (id === '@/alerts/provider') return { useMonitoring: () => fixtures.monitoring };
+    if (id === '@/experience/session-provider') return { useExperience: () => ({ state: { current: null } }) };
+    if (/supabase|expo-location|expo-notifications/.test(id)) throw new Error('Runtime service forbidden in static review');
     if (id === 'react-native') return native;
     if (id === 'expo-constants') return { expoConfig: { version: '1.0.0' } };
     if (id === 'expo-symbols') return { SymbolView: ({ name, size, tintColor }) => React.createElement('span',
@@ -35,4 +40,8 @@ function load(filename) {
 function render(name, props = {}) {
   return renderToStaticMarkup(React.createElement(load(path.resolve(__dirname, '../src', name)).default, props));
 }
-module.exports = { render, styleSheet: () => native.StyleSheet.getSheet().textContent };
+function renderNamed(name, exported, props = {}) {
+  return renderToStaticMarkup(React.createElement(load(path.resolve(__dirname, '../src', name))[exported], props));
+}
+module.exports = { render, renderNamed, setFixtures: value => { fixtures = value; },
+  styleSheet: () => native.StyleSheet.getSheet().textContent };

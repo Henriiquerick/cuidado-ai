@@ -21,7 +21,7 @@ export const type = {
   label: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.2 },
 } as const;
 export const shadow = { card: { shadowColor: color.brand, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 10, elevation: 2 } } as const;
-export const layout = { touch: 50, contentWidth: 680, mapHeight: 290, commentHeight: 112 } as const;
+export const layout = { touch: 50, contentWidth: 680, mapHeight: 290, commentHeight: 112, statusMinHeight: 132, categoryMinWidth: 180 } as const;
 export const semantic = {
   VERY_LOW: { ink: color.info, surface: color.infoSoft, level: 1 },
   LOW: { ink: color.teal, surface: color.tealSoft, level: 2 },

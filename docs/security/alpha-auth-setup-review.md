@@ -1,7 +1,15 @@
 # Sprint 2.9 — configuração posterior à revisão
 
+Estado posterior na Sprint 2.9.3: migration remota aplicada e reconciliada;
+hook habilitado no Dashboard por confirmação manual, fluxos Auth reais pendentes. Seguir
+[procedimento atual](alpha-remote-auth-operations-v1.md). O checklist abaixo
+registra a preparação original e não autoriza novos builds.
+
 O [gate da Sprint 2.9.1](alpha-remote-auth-gate-v1.md) complementa este checklist:
-Auth externo bloqueado pelo decoder de URLs; enrollment e SMTP ainda não configurados.
+O [relatório da Sprint 2.9.2](../../data-pipeline/reports/cellphones_2026_sdk58_security_migration.md)
+atualiza o gate: decoder ausente no export SDK58 e enrollment implementado apenas
+na migration candidata local. Auth/SMTP remotos continuam não configurados e dependem
+de revisão humana; nenhuma liberação automática.
 
 Não executar nesta fase. Não enviar senha, DSN, token ou Client Secret no chat.
 Supabase Free existente; nenhuma mudança de billing, Cloud Run, secrets ou budget.

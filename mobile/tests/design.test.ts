@@ -12,13 +12,20 @@ test('identity text combinations meet 4.5:1 and band shapes are distinct without
   const pairs: [string, string][] = Object.values(semantic).map(s => [s.ink, s.surface]);
   pairs.push([color.onBrand, color.brand], [color.success, color.successSoft], [color.error, color.errorSoft],
     [color.textSecondary, color.tealSoft], [color.textMuted, color.canvas], [color.textMuted, color.surface],
-    [color.textMuted, color.tealSoft], [color.brand, color.brandSoft]);
+    [color.textMuted, color.tealSoft], [color.brand, color.brandSoft],
+    [color.onBrand, color.brandPressed], [color.textSecondary, color.surface], [color.brand, color.tealSoft]);
   for (const [ink, background] of pairs) {
     const a = luminance(ink), b = luminance(background);
     assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5, `${ink} on ${background}`);
   }
   assert.equal(new Set(Object.values(semantic).map(s => s.level)).size, 6);
   for (const band of Object.values(semantic)) assert.notEqual(band.ink, color.success);
+});
+test('interactive field borders retain non-text contrast on their surfaces', () => {
+  for (const background of [color.surface, color.brandSoft]) {
+    const a = luminance(color.controlBorder), b = luminance(background);
+    assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3);
+  }
 });
 test('compact period is deterministic, keeps years across boundaries and does not replace exact dates', () => {
   assert.equal(periodLabel('2026-01-01', '2026-08-31'), 'Jan–Ago/2026');

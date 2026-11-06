@@ -135,7 +135,7 @@ callbacks, aborta request e para serviço; alterar preferências não reativa a 
   não provocar tempestade de retries. Relógio retrocedendo falha silenciosamente.
 - Notificação local, sem push token/dispositivo. Android usa um único identificador
   para substituir o aviso anterior; som/vibração desligados. Handler foreground
-  SDK 57 declara banner/lista, sem badge/som. Conteúdo é histórico e não preditivo.
+  SDK 58 declara explicitamente banner/lista, sem badge/som. Conteúdo é histórico e não preditivo.
 - Payload: kind/category/band/version; nenhum ponto, perfil ou assessment completo.
   Toque abre explicação específica do aviso. Não reproduz ponto antigo nem consulta
   localização automaticamente; há ação explícita para nova consulta manual.
@@ -158,11 +158,11 @@ não equivale a histórico criado pelo Cuidado Aí. Maps/rede mantêm suas ressa
   300 m + 60 s reduz trabalho, mas ainda não há medição física de consumo.
 - Não houve envio real de email, OAuth Google, execução nativa nova, Preview ou
   aplicação de migration no Supabase. Testes de adapter não substituem o aparelho.
-- No máximo cinco testers adultos, convidados manualmente após aprovação. Ainda
-  não há allowlist técnica de emails nem limitação de cinco contas no servidor;
-  política de enrollment deve ser revisada antes de abrir cadastro externo.
-- Dependências existentes têm avisos npm; revisar especialmente parsing de links
-  no Router antes de expor OAuth ao Alpha. Não migrar SDK automaticamente.
+- No máximo cinco testers adultos. A candidata local agora contém
+  [enrollment privado](../security/alpha-enrollment-v1.md); ainda não aplicada no servidor.
+- [SDK58 migrou localmente](../../data-pipeline/reports/cellphones_2026_sdk58_security_migration.md)
+  com revisão humana explícita; decoder ausente no bundle e zero HIGH. Auth remoto
+  continua pendente de aprovação, assim como SMTP, hook e teste físico em release.
 
 ## Referências oficiais consultadas
 

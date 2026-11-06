@@ -15,6 +15,7 @@ import { devCoordinates } from '@/risk/client';
 import { useExperience } from '@/experience/session-provider';
 import { locateDevice } from '@/risk/device-location';
 import { useMonitoring } from '@/alerts/provider';
+import { queryCopy } from '@/design/query-copy';
 
 export default function HomeScreen() {
   const { session, state } = useExperience();
@@ -70,16 +71,16 @@ export default function HomeScreen() {
           onCameraChange={session.setCamera} onInteractionChange={setMapInteracting} />
         <View style={styles.locationRow}><Text style={styles.locationLabel}>{map.locationLabel}</Text>
           <Text style={styles.experimental}>EXPERIMENTAL</Text></View>
-        <ActionButton icon="location" loading={busy} label={busy ? 'Consultando sua região…' : 'Consultar minha localização'} disabled={busy}
+        <ActionButton icon="location" loading={busy} label={busy ? 'Consultando sua região…' : state.request.kind === 'error' ? 'Tentar novamente' : 'Consultar minha localização'} disabled={busy}
           hint="Solicita permissão e obtém sua posição uma única vez para consultar dados históricos" onPress={queryDevice} />
         {__DEV__ && <Text style={styles.small}>DEVICE · toques {deviceAttempts} · {deviceStage} · consulta {state.request.kind}</Text>}
         {busy && <ActionButton variant="tertiary" label="Cancelar consulta" onPress={session.cancelPending} />}
         {point && <Text style={styles.small}>A avaliação é do ponto consultado. Mover o mapa não consulta outras regiões.</Text>}
       </View>
       {state.notice && (state.current || state.request.kind === 'idle') && <View style={styles.sessionNotice} accessibilityLiveRegion="polite">
-        <BrandIcon name="info" tint={color.info} /><Text style={styles.sessionNoticeText}>{state.notice}</Text>
+        <BrandIcon name="info" tint={color.info} /><Text style={styles.sessionNoticeText}>{queryCopy(state.notice)}</Text>
       </View>}
-      <RiskPanel state={state.current?.state ?? state.request} details={state.details} onToggleDetails={session.toggleDetails} />
+      <RiskPanel key={state.current?.revision ?? 'initial'} state={state.current?.state ?? state.request} details={state.details} onToggleDetails={session.toggleDetails} />
       {process.env.EXPO_PUBLIC_APP_ENV === 'preview' && state.current && <FeedbackPanel session={state.current.feedback} />}
       <View style={styles.privacy}>
         <View style={styles.privacyHeader}><BrandIcon name="privacy" tint={color.teal} /><Text style={styles.privacyTitle}>Sua localização, sob seu controle</Text></View>
