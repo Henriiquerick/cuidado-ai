@@ -40,6 +40,7 @@ export function accountError(error: unknown): string {
     invalid_credentials: 'Email ou senha não conferem.', email_not_confirmed: 'Confirme seu email antes de entrar.',
     user_already_exists: 'Se você já tem conta, entre ou recupere sua senha.',
     over_email_send_rate_limit: 'Aguarde alguns minutos antes de solicitar outro email.',
+    EMAIL_COOLDOWN: 'Aguarde pelo menos 60 segundos antes de solicitar outro email.',
     AGE_RANGE_REQUIRED: 'O Alpha é somente para adultos. Selecione sua faixa etária.', INVALID_CEP: 'Informe três dígitos regionais ou um CEP completo válido.',
     CALLBACK_INVALID: 'Este link não pôde ser usado. Solicite outro no mesmo aparelho.',
   };

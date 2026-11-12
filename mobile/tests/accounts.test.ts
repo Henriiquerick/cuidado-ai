@@ -9,6 +9,26 @@ import type { AccountUser, Profile } from '../src/account/domain.ts';
 import { chunkedStorage } from '../src/account/secure-storage.ts';
 
 const user: AccountUser = { id: 'artificial-user', email: 'person@example.test', verified: true };
+
+test('existing unconfirmed email can resend explicitly with cooldown and no signup', async () => {
+  const f=fixture();
+  f.port.login=async()=>{throw {code:'email_not_confirmed'};};
+  await f.controller.login(user.email,'artificial-password');
+  assert.equal(f.controller.getSnapshot().stage,'confirm');
+  assert.equal(f.calls.length,0);
+  await f.controller.resend(); await f.controller.resend();
+  assert.equal(f.calls.filter(call=>call.startsWith('resend:')).length,1);
+  assert.match(f.controller.getSnapshot().message,/60 segundos/);
+});
+test('failed code exchange offers password login without asserting unverified confirmation', async () => {
+  const f=fixture();f.port.exchange=async()=>{throw new Error('private-detail');};
+  await f.controller.callback(`${AUTH_REDIRECT}?code=artificial-code-123`);
+  assert.equal(f.controller.getSnapshot().stage,'signed_out');
+  assert.match(f.controller.getSnapshot().message,/entre com sua senha/);
+  assert.ok(!f.controller.getSnapshot().message.includes('private-detail'));
+  await f.controller.login(user.email,'artificial-password');
+  assert.equal(f.controller.getSnapshot().stage,'profile');
+});
 function fixture() {
   let profile: Profile | null = null, recovered = '', cleared = 0, signedOut = 0;
   const calls: string[] = [];

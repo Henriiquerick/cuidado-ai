@@ -19,7 +19,7 @@ export function accountAdapter(): AccountPort {
       const verified = await client().auth.getUser(); check(verified.error); return user(verified.data.user); },
     async signup(email, password) { requirePkceCrypto(); const { error } = await client().auth.signUp({ email, password, options: { emailRedirectTo: AUTH_REDIRECT } }); check(error); },
     async login(email, password) { const { data, error } = await client().auth.signInWithPassword({ email, password }); check(error); return user(data.user); },
-    async resend(email) { check((await client().auth.resend({ type: 'signup', email, options: { emailRedirectTo: AUTH_REDIRECT } })).error); },
+    async resend(email) { requirePkceCrypto(); check((await client().auth.resend({ type: 'signup', email, options: { emailRedirectTo: AUTH_REDIRECT } })).error); },
     async recover(email) { requirePkceCrypto(); check((await client().auth.resetPasswordForEmail(email, { redirectTo: AUTH_REDIRECT })).error); },
     async exchange(code, flowId) { const { data, error } = await client().auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined); check(error); return user(data.user); },
     async google() {

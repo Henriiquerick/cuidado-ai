@@ -29,13 +29,13 @@ export default function AccountScreen() {
         <AccountField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" maxLength={254} />
         {mode !== 'forgot' && <AccountField label={mode === 'signup' ? 'Senha (12–128 caracteres)' : 'Senha'} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} maxLength={128} />}
         <ActionButton disabled={state.busy} label={mode === 'signup' ? 'Criar conta' : mode === 'forgot' ? 'Enviar recuperação' : 'Entrar'} onPress={() => void submit()} />
-        <ActionButton disabled={state.busy} secondary label="Continuar com Google" onPress={() => void controller.google()} />
+        <ActionButton disabled={state.busy} secondary label="Reenviar email de confirmação" onPress={() => void controller.confirmation(email)} />
         <ActionButton variant="tertiary" label={mode === 'login' ? 'Criar conta' : 'Já tenho conta'} onPress={() => { setMode(mode === 'login' ? 'signup' : 'login'); setPassword(''); }} />
         <ActionButton variant="tertiary" label="Esqueci minha senha" onPress={() => { setMode('forgot'); setPassword(''); }} />
       </>}
       {state.stage === 'confirm' && <>
-        <Text style={styles.body}>Enviamos um link para seu email para confirmar que esta conta pertence a você. Abra-o neste aparelho; confira também a pasta de spam.</Text>
-        <ActionButton label="Reenviar email" disabled={state.busy} onPress={() => void controller.resend()} />
+        <Text style={styles.body}>Solicite um novo link para confirmar seu email. Abra-o neste aparelho; confira também a pasta de spam.</Text>
+        <ActionButton label="Reenviar email de confirmação" disabled={state.busy} loading={state.busy} onPress={() => void controller.resend()} />
         <ActionButton secondary label="Trocar email" onPress={() => { controller.changeEmail(); setMode('signup'); setEmail(''); }} />
         <ActionButton variant="tertiary" label="Já confirmei, entrar" onPress={() => { controller.changeEmail(); setMode('login'); }} />
       </>}

@@ -20,6 +20,13 @@ test('installed Supabase SDK sends PKCE S256 and flow-aware redirect; no live Au
     assert.equal(signup.error,null);assert.equal(signup.data.session,null);
     assert.equal(requests[0].body.code_challenge_method,'s256');
     assert.equal(String(requests[0].body.code_challenge).length,43);
+    const resent = await client.auth.resend({type:'signup',email:'test@example.test',options:{emailRedirectTo:AUTH_REDIRECT}});
+    assert.equal(resent.error,null);
+    const resendRequest=requests.at(-1)!;
+    assert.equal(new URL(resendRequest.url).pathname,'/auth/v1/resend');
+    assert.equal(new URL(resendRequest.url).searchParams.get('redirect_to'),AUTH_REDIRECT);
+    assert.equal(resendRequest.body.code_challenge_method,'s256');
+    assert.ok([...storage.keys()].some(key=>key.includes('code-verifier')));
     const oauth=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_REDIRECT,skipBrowserRedirect:true}});
     assert.equal(oauth.error,null);
     const url=new URL(oauth.data.url!);assert.equal(url.searchParams.get('code_challenge_method'),'s256');

@@ -20,6 +20,7 @@ export function createAccountController(port: AccountPort, onEndSession: () => P
   let state: AccountState = { user: null, profile: null, busy: false, stage: 'signed_out', email: '', message: '' };
   const listeners = new Set<() => void>();
   let generation = 0;
+  let nextEmailAt = 0;
   const update = (value: Partial<AccountState>) => { state = { ...state, ...value }; listeners.forEach(fn => fn()); };
   const sync = async (user: AccountUser | null) => {
     const version = ++generation;
@@ -42,12 +43,35 @@ export function createAccountController(port: AccountPort, onEndSession: () => P
       const address = emailInput(email); await port.signup(address, passwordInput(password));
       update({ stage: 'confirm', email: address, message: 'Se o cadastro puder ser concluído, você receberá um email. Se já tem conta, entre ou recupere sua senha.' });
     }),
-    login: (email: string, password: string) => execute(async () => { await sync(await port.login(emailInput(email), password)); }),
-    resend: () => execute(async () => { await port.resend(emailInput(state.email)); update({ message: 'Solicitação recebida. Confira sua caixa de entrada e spam.' }); }),
+    login: (email: string, password: string) => execute(async () => {
+      const address = emailInput(email);
+      try { await sync(await port.login(address, password)); }
+      catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 'email_not_confirmed') {
+          update({ stage: 'confirm', email: address, message: 'Confirme seu email para continuar. Você pode solicitar um novo link neste aparelho.' });
+        } else throw error;
+      }
+    }),
+    confirmation: (email: string) => execute(async () => {
+      update({ stage: 'confirm', email: emailInput(email), message: 'Se houver um cadastro pendente, você poderá solicitar um novo link. Nenhum email foi enviado automaticamente.' });
+    }),
+    resend: () => execute(async () => {
+      if (Date.now() < nextEmailAt) throw new Error('EMAIL_COOLDOWN');
+      const address = emailInput(state.email);
+      nextEmailAt = Date.now() + 60_000;
+      await port.resend(address); update({ message: 'Solicitação recebida. Confira sua caixa de entrada e spam. Abra o novo link neste aparelho.' });
+    }),
     changeEmail: () => { update({ stage: 'signed_out', email: '', message: '' }); },
     recover: (email: string) => execute(async () => { await port.recover(emailInput(email)); update({ message: 'Se houver uma conta para este email, enviaremos um link. Abra-o neste aparelho.' }); }),
     recovery: () => { update({ stage: 'recovery' }); },
-    callback: (url: string) => execute(async () => { const code = callbackCode(url); if (!code) throw new Error('CALLBACK_INVALID'); await sync(await port.exchange(code, callbackFlowId(url))); }),
+    callback: (url: string) => execute(async () => {
+      const code = callbackCode(url); if (!code) throw new Error('CALLBACK_INVALID');
+      try { await sync(await port.exchange(code, callbackFlowId(url))); }
+      catch {
+        update({ stage: 'signed_out', user: null, profile: null,
+          message: 'Não foi possível abrir a sessão pelo link. Se o email já foi confirmado, entre com sua senha para continuar.' });
+      }
+    }),
     google: () => execute(async () => { const user = await port.google(); if (user) await sync(user); else update({ message: 'Login com Google cancelado.' }); }),
     password: (password: string) => execute(async () => { await port.password(passwordInput(password)); update({ stage: state.profile ? 'ready' : 'profile', message: 'Senha atualizada.' }); }),
     save: (age: string, postal: string) => execute(async () => {

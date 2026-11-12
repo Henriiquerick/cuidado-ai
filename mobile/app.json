@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "com.cuidadoai.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -39,6 +40,7 @@
       "expo-router",
       "expo-dev-client",
       "./plugins/with-android-maps.cjs",
+      "./plugins/with-release-r8.cjs",
       [
         "expo-location",
         {
@@ -65,6 +67,14 @@
         "expo-notifications",
         {
           "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }"
+          }
         }
       ]
     ],
